@@ -68,7 +68,7 @@ test_that("shortcut for single chunk arrays", {
 
 test_that("shortcut for full chunk reads", {
   local_mocked_bindings(
-    .extract_chunk = function(x, idx) {
+    extract_array = function(x, idx) {
       message("Subsetting chunk")
       rlang::inject(x[!!!idx, drop = FALSE])
     },
@@ -82,6 +82,6 @@ test_that("shortcut for full chunk reads", {
     package = "Rarr"
   )
   read_zarr_array(p) |>
-    # We should not call .extract_chunk() thus no messages
+    # We should not call extract_array() thus no messages
     expect_no_condition()
 })

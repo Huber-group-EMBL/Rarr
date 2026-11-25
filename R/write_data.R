@@ -402,7 +402,7 @@ write_zarr_array <- function(
   idx_in_chunk <- chunk_info$index_in_chunk
   full_chunk <- chunk_info$full_chunk
 
-  chunk_in_mem <- .extract_chunk(x, idx_in_array)
+  chunk_in_mem <- extract_array(x, idx_in_array)
 
   if (.is_all_fill(chunk_in_mem, metadata$fill_value)) {
     ## if the chunk only contains the fill value, we can skip writing it
@@ -574,7 +574,7 @@ update_zarr_array <- function(zarr_array_path, x, index) {
     # We may want, but cannot take the standard write path, even though we
     # don't attempt reading, because we still may need to remove the existing
     # chunk file if it becomes all fill values
-    chunk_in_mem <- .extract_chunk(x, idx_in_x)
+    chunk_in_mem <- extract_array(x, idx_in_x)
   } else {
     if (chunk_exists) {
       raw_chunk <- .store_get_bytes(
