@@ -193,3 +193,63 @@ test_that("is.consecutive() accepts only increasing runs of consecutive values",
   expect_false(is.consecutive(c(5L, NA, 7L)))
   expect_false(is.consecutive(integer(0)))
 })
+
+full_chunk_flags <- function(index, chunk_dim) {
+  metadata <- list(shape = lengths(index) + 100L)
+  res <- Rarr:::.chunk_positions_by_chunk(index, metadata, chunk_dim)
+  vapply(
+    sort(names(res)),
+    \(nm) res[[nm]]$full_chunk,
+    logical(1L)
+  )
+}
+
+test_that("full_chunk has one flag per chunk for consecutive indices", {
+  # Starting at 1, aligned and cropped
+  expect_identical(unname(full_chunk_flags(list(1:4), 4L)), TRUE)
+  expect_identical(unname(full_chunk_flags(list(1:6), 4L)), c(TRUE, FALSE))
+  # Not starting at 1, aligned on the chunk end
+  expect_identical(unname(full_chunk_flags(list(3:8), 4L)), c(FALSE, TRUE))
+  expect_identical(unname(full_chunk_flags(list(2:3), 4L)), FALSE)
+  expect_identical(unname(full_chunk_flags(list(5:12), 4L)), c(TRUE, TRUE))
+  expect_identical(
+    unname(full_chunk_flags(list(3:10), 4L)),
+    c(FALSE, TRUE, FALSE)
+  )
+})
+
+test_that("full_chunk combines dimensions (full only if full in all)", {
+  # dim 1: chunks 0 (full) and 1 (cropped); dim 2: chunks 0 (full), 1 (full), 2 (cropped)
+  flags <- full_chunk_flags(list(1:6, 1:13), c(4L, 5L))
+  expect_length(flags, 6L)
+  expect_identical(
+    flags[c("c/0/0", "c/0/1", "c/0/2", "c/1/0", "c/1/1", "c/1/2")],
+    c(
+      "c/0/0" = TRUE,
+      "c/0/1" = TRUE,
+      "c/0/2" = FALSE,
+      "c/1/0" = FALSE,
+      "c/1/1" = FALSE,
+      "c/1/2" = FALSE
+    )
+  )
+})
+
+test_that("chunks at the border are written full size in several dimensions", {
+  zarr_path <- withr::local_tempfile(fileext = ".zarr")
+  x <- array(1:56, dim = c(8, 7))
+  write_zarr_array(
+    x,
+    zarr_path,
+    chunk_dim = c(4, 5),
+    compressor = NULL,
+    data_type = "int32",
+    zarr_version = 2L
+  )
+  # Every chunk, including the ones cropped in one or both dimensions,
+  # is stored with the full 4 x 5 x 4 bytes
+  chunk_files <- list.files(zarr_path, pattern = "^[0-9]+\\.[0-9]+$")
+  expect_length(chunk_files, 4L)
+  expect_true(all(file.info(file.path(zarr_path, chunk_files))$size == 80))
+  expect_identical(read_zarr_array(zarr_path), x)
+})
