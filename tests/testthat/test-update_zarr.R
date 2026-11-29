@@ -198,7 +198,7 @@ test_that("update v3 array", {
   expect_identical(res[, 1:20, 2:10], array(0L, dim = c(30, 20, 9)))
 })
 
-test_that("update existing chunk", {
+test_that("partial update of existing chunk", {
   # https://github.com/Huber-group-EMBL/Rarr/issues/213
   zarr_path <- tempfile(fileext = ".zarr")
   create_empty_zarr_array(
@@ -214,6 +214,24 @@ test_that("update existing chunk", {
   )
   expect_snapshot(
     read_zarr_array(zarr_path)
+  )
+})
+
+test_that("complete overwrite of existing chunk", {
+  zarr_path <- tempfile(fileext = ".zarr")
+  write_zarr_array(
+    array(1:80, dim = c(8, 10)),
+    zarr_path,
+    chunk_dim = c(4, 5)
+  )
+  data <- matrix(101:120, nrow = 4)
+  withr::local_envvar(c(RARR_DEBUG = "1"))
+  update_zarr_array(zarr_path, data, index = list(1:4, 1:5)) |>
+    # We should not see the read message, even though the chunk already existed
+    expect_no_message()
+  expect_identical(
+    read_zarr_array(zarr_path, list(1:4, 1:5)),
+    data
   )
 })
 
