@@ -566,42 +566,49 @@ update_zarr_array <- function(zarr_array_path, x, index) {
   metadata
   # FIXME: add chunk_size so we can use a vectorized file.info() call
 ) {
-  ## determine which elements of x are being used and where in this specific
-  ## chunk they should be inserted
   chunk_path <- file.path(zarr_array_path, chunk_name)
   chunk_info <- chunk_positions[[chunk_name]]
-  # TODO: optimization: if the entire chunk is going to be overwritten,
+  # Optimization: if the entire chunk is going to be overwritten,
   # we can skip reading it.
+  full_chunk <- chunk_info$full_chunk
   idx_in_x <- chunk_info$positions
   idx_in_chunk <- chunk_info$index_in_chunk
 
-  if (chunk_exists) {
-    raw_chunk <- .store_get_bytes(
-      path = chunk_path,
-      s3_client = NULL,
-      s3_bucket = NULL
-    )
-    orig_chunk <- chunk_in_mem <- read_chunk(
-      chunk_bytes = raw_chunk,
-      chunk_dim = chunk_dim,
-      decoders = metadata$configured_decoders,
-      datatype = metadata$datatype,
-      fill_value = metadata$fill_value
-    )
+  if (full_chunk) {
+    # We may want, but cannot take the standard write path, even though we
+    # don't attempt reading, because we still may need to remove the existing
+    # chunk file if it becomes all fill values
+    chunk_in_mem <- .extract_chunk(x, idx_in_x)
   } else {
-    chunk_in_mem <- array(
-      metadata$fill_value,
-      dim = chunk_dim
-    )
+    if (chunk_exists) {
+      raw_chunk <- .store_get_bytes(
+        path = chunk_path,
+        s3_client = NULL,
+        s3_bucket = NULL
+      )
+      orig_chunk <- chunk_in_mem <- read_chunk(
+        chunk_bytes = raw_chunk,
+        chunk_dim = chunk_dim,
+        decoders = metadata$configured_decoders,
+        datatype = metadata$datatype,
+        fill_value = metadata$fill_value
+      )
+    } else {
+      chunk_in_mem <- array(
+        metadata$fill_value,
+        dim = chunk_dim
+      )
+    }
+
+    ## extract the new values from x and insert them into the chunk
+    rlang::inject(chunk_in_mem[!!!idx_in_chunk] <- x[!!!idx_in_x]) # nolint: implicit_assignment_linter.
+
+    ## if the chunk didn't change, we can skip writing it
+    if (chunk_exists && identical(orig_chunk, chunk_in_mem)) {
+      return(invisible(TRUE))
+    }
   }
 
-  ## extract the new values from x and insert them into the chunk
-  rlang::inject(chunk_in_mem[!!!idx_in_chunk] <- x[!!!idx_in_x]) # nolint: implicit_assignment_linter.
-
-  ## if the chunk didn't change, we can skip writing it
-  if (chunk_exists && identical(orig_chunk, chunk_in_mem)) {
-    return(invisible(TRUE))
-  }
   ## if the chunk only contains the fill value, we can skip writing it
   ## (and remove any existing chunk file so stale values are not read back)
   if (.is_all_fill(chunk_in_mem, metadata$fill_value)) {
