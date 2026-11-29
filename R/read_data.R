@@ -133,6 +133,9 @@ read_data <- function(
     # single chunk that was read.
     # This saves us from having to allocate a new array and copy the chunk into it.
     # This is a common scenario in anndata.
+    if (nzchar(Sys.getenv("RARR_DEBUG"))) {
+      message("Taking the single chunk shortcut...")
+    }
     return(.extract_elements(
       chunk_name = existing_chunks[1L],
       current_chunk_path = chunk_paths[1L],
@@ -223,7 +226,7 @@ read_data <- function(
   # When we get here, we know the chunk exists, so we can read it without worrying about
   # handling missing.
   if (nzchar(Sys.getenv("RARR_DEBUG"))) {
-    message(current_chunk_path)
+    message("Reading: ", current_chunk_path)
   }
 
   raw_chunk <- .store_get_bytes(
