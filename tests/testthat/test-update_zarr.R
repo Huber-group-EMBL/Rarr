@@ -238,6 +238,42 @@ test_that("complete overwrite of existing chunk", {
   )
 })
 
+test_that("partial all-fill update keeps the rest of an existing chunk", {
+  zarr_path <- withr::local_tempfile(fileext = ".zarr")
+  original <- array(1:80, dim = c(8, 10))
+  write_zarr_array(original, zarr_path, chunk_dim = c(4, 5))
+
+  update_zarr_array(zarr_path, matrix(0L, 2, 3), index = list(1:2, 1:3))
+
+  expected <- original
+  expected[1:2, 1:3] <- 0L
+  expect_identical(read_zarr_array(zarr_path), expected)
+})
+
+test_that("partial all-fill update on a missing chunk writes nothing", {
+  zarr_path <- withr::local_tempfile(fileext = ".zarr")
+  create_empty_zarr_array(
+    zarr_path,
+    dim = c(8, 10),
+    chunk_dim = c(4, 5),
+    data_type = "integer"
+  )
+  update_zarr_array(zarr_path, matrix(0L, 2, 3), index = list(1:2, 1:3))
+  expect_identical(list.files(zarr_path), "zarr.json")
+})
+
+test_that("partial update making the whole chunk fill removes the chunk", {
+  zarr_path <- withr::local_tempfile(fileext = ".zarr")
+  data <- array(0L, dim = c(8, 10))
+  data[1:2, 1:3] <- 7L
+  write_zarr_array(data, zarr_path, chunk_dim = c(4, 5))
+
+  update_zarr_array(zarr_path, matrix(0L, 2, 3), index = list(1:2, 1:3))
+
+  expect_identical(read_zarr_array(zarr_path), array(0L, dim = c(8, 10)))
+  expect_false(file.exists(file.path(zarr_path, "c", "0", "0")))
+})
+
 test_that("update_chunk() skips fill value chunks", {
   zarr_path <- tempfile(fileext = ".zarr")
   create_empty_zarr_array(
