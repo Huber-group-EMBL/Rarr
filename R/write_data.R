@@ -402,6 +402,7 @@ write_zarr_array <- function(
   chunk_info <- chunk_positions[[chunk_name]]
   idx_in_array <- chunk_info$positions
   idx_in_chunk <- chunk_info$index_in_chunk
+  full_chunk <- chunk_info$full_chunk
 
   chunk_in_mem <- .extract_chunk(x, idx_in_array)
 
@@ -413,7 +414,7 @@ write_zarr_array <- function(
   # Spec says:
   # "Chunks at the border of an array always have the full chunk size,
   # even when the array only covers parts of it."
-  if (any(dim(chunk_in_mem) != chunk_dim)) {
+  if (!full_chunk) {
     ## create a new "complete" chunk filled with the fill value, then insert
     ## our partial chunk into it
     temp_chunk <- array(metadata$fill_value, dim = chunk_dim)
