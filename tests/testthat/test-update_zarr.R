@@ -225,10 +225,13 @@ test_that("complete overwrite of existing chunk", {
     chunk_dim = c(4, 5)
   )
   data <- matrix(101:120, nrow = 4)
-  withr::local_envvar(c(RARR_DEBUG = "1"))
-  update_zarr_array(zarr_path, data, index = list(1:4, 1:5)) |>
-    # We should not see the read message, even though the chunk already existed
-    expect_no_message()
+  # We should not read the chunk, even though it already existed
+  with_mocked_bindings(
+    update_zarr_array(zarr_path, data, index = list(1:4, 1:5)),
+    .store_get_bytes = function(...) stop("chunk should not be read"),
+    .package = "Rarr"
+  ) |>
+    expect_no_error()
   expect_identical(
     read_zarr_array(zarr_path, list(1:4, 1:5)),
     data

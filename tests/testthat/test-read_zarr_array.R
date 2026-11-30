@@ -25,25 +25,32 @@ test_that("shortcut for single chunk arrays", {
     chunk_dim = 3L,
     data_type = "int32"
   )
-  withr::with_envvar(c(RARR_DEBUG = "1"), {
-    # Requesting a full single chunk triggers the shortcut
-    expect_message(
-      read_zarr_array(single_chunk, index = list(1L:3L)),
-      "single chunk shortcut"
-    )
-    # Requesting a subset of a single chunk triggers the shortcut
-    expect_message(
-      read_zarr_array(single_chunk, index = list(2L:3L)),
-      "single chunk shortcut"
-    )
-  })
+  original <- Rarr:::.read_single_chunk
+  local_mocked_bindings(
+    .read_single_chunk = function(...) {
+      message("single chunk shortcut")
+      original(...)
+    },
+    .package = "Rarr"
+  )
+  # Requesting a full single chunk triggers the shortcut
+  expect_message(
+    read_zarr_array(single_chunk, index = list(1L:3L)),
+    "single chunk shortcut"
+  )
+  # Requesting a subset of a single chunk triggers the shortcut
+  expect_message(
+    read_zarr_array(single_chunk, index = list(2L:3L)),
+    "single chunk shortcut"
+  )
 
   # The requested indices actually span two chunks
   # SHOULD NOT TRIGGER THE SHORTCUT
   expect_identical(
     read_zarr_array(single_chunk, index = list(3:4)),
     read_zarr_array(single_chunk)[3:4]
-  )
+  ) |>
+    expect_no_message()
 
   oversized_chunk <- withr::local_tempfile(fileext = ".zarr")
   write_zarr_array(
@@ -53,12 +60,10 @@ test_that("shortcut for single chunk arrays", {
     data_type = "int32"
   ) |>
     expect_warning("larger than array dimensions")
-  withr::with_envvar(c(RARR_DEBUG = "1"), {
-    expect_message(
-      read_zarr_array(oversized_chunk),
-      "single chunk shortcut"
-    )
-  })
+  expect_message(
+    read_zarr_array(oversized_chunk),
+    "single chunk shortcut"
+  )
 })
 
 test_that("shortcut for full chunk reads", {

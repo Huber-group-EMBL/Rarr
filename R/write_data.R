@@ -397,9 +397,6 @@ write_zarr_array <- function(
 }
 
 .write_chunk <- function(chunk_path, chunk_name, x, chunk_positions, metadata) {
-  if (nzchar(Sys.getenv("RARR_DEBUG"))) {
-    message("Writing: ", chunk_path)
-  }
   chunk_dim <- unlist(metadata$chunk_grid$configuration$chunk_shape)
 
   chunk_info <- chunk_positions[[chunk_name]]
