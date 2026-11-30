@@ -128,10 +128,7 @@ read_data <- function(
     # If a single chunk is requested, we can directly return it.
     # This saves us from having to allocate a new array and copy the chunk into it.
     # This is a common scenario in anndata.
-    if (nzchar(Sys.getenv("RARR_DEBUG"))) {
-      message("Taking the single chunk shortcut...")
-    }
-    return(.extract_elements(
+    return(.read_single_chunk(
       chunk_name = existing_chunks[1L],
       current_chunk_path = chunk_paths[1L],
       metadata = metadata,
@@ -140,7 +137,7 @@ read_data <- function(
       s3_bucket = bucket,
       chunk_positions = chunk_positions,
       chunk_size = chunk_sizes[1L]
-    )[[1L]])
+    ))
   }
 
   ## predefine our array to be populated from the read chunks
@@ -201,6 +198,12 @@ read_data <- function(
   return(output)
 }
 
+# Single chunk covering the whole request: no need to allocate and fill an
+# output array. Separate function so tests can mock it to detect the shortcut.
+.read_single_chunk <- function(...) {
+  .extract_elements(...)[[1L]]
+}
+
 .extract_elements <- function(
   chunk_name,
   current_chunk_path,
@@ -220,10 +223,6 @@ read_data <- function(
 
   # When we get here, we know the chunk exists, so we can read it without worrying about
   # handling missing.
-  if (nzchar(Sys.getenv("RARR_DEBUG"))) {
-    message("Reading: ", current_chunk_path)
-  }
-
   raw_chunk <- .store_get_bytes(
     path = current_chunk_path,
     s3_client = s3_client,
