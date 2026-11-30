@@ -2,6 +2,11 @@
 
 ## Rarr 2.3
 
+### New features
+
+- [`write_zarr_array()`](https://huber-group-embl.github.io/Rarr/reference/write_zarr_array.md)
+  now accept non-base array-like data, such as `DelayedArray`s.
+
 ### Breaking changes
 
 - The new default for writing character arrays is VLen-UTF8.
