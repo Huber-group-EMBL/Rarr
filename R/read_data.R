@@ -143,6 +143,10 @@ read_data <- function(
   ## predefine our array to be populated from the read chunks
   output <- array(metadata$fill_value, dim = lengths(index))
 
+  if (length(existing_chunks) == 0L) {
+    return(output)
+  }
+
   is_structured <- is.list(metadata$data_type) &&
     metadata$data_type$name %in% c("struct", "structured")
 
