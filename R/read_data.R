@@ -124,13 +124,8 @@ read_data <- function(
 
   chunk_sizes <- .store_get_size(zarr_array_path, existing_chunks, s3_client)
 
-  if (
-    length(chunk_names) == 1L &&
-      chunk_exists &&
-      identical(chunk_dim, lengths(index))
-  ) {
-    # If the chunk shape is the same as the requested shape, we can just return the
-    # single chunk that was read.
+  if (length(chunk_names) == 1L && chunk_exists) {
+    # If a single chunk is requested, we can directly return it.
     # This saves us from having to allocate a new array and copy the chunk into it.
     # This is a common scenario in anndata.
     if (nzchar(Sys.getenv("RARR_DEBUG"))) {
