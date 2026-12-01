@@ -1,0 +1,22 @@
+{
+  "shape": [
+    10
+  ],
+  "chunks": [
+    5
+  ],
+  "dtype": "|b1",
+  "fill_value": false,
+  "order": "C",
+  "filters": [
+    {
+      "id": "packbits"
+    }
+  ],
+  "dimension_separator": ".",
+  "compressor": {
+    "id": "zstd",
+    "level": 0
+  },
+  "zarr_format": 2
+}

@@ -252,3 +252,15 @@ zarr.consolidate_metadata(group.store)
 z = zarr.open('inst/extdata/zarr_examples/compression/crc32c_numcodecs.zarr', mode='w', shape=(10,),
               chunks=(10,), dtype='i4', order="F", compressor=numcodecs.CRC32C(), zarr_format=2)
 z[:] = np.arange(start=0, stop=10)
+
+## PackBits codec
+z = zarr.create_array(
+    'inst/extdata/zarr_examples/array-bytes-codecs/packbits/bool_packbits_v2.zarr',
+    shape=(10,),
+    chunks=(5,),
+    dtype='b1',
+    filters=[numcodecs.PackBits()],
+    overwrite=True,
+    zarr_format = 2
+)
+z[:] = [True, False, True, False, False, False, True, False, True, False]
