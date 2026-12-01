@@ -237,3 +237,13 @@ group.create_array(shape=(1,), name="a", dtype="float64")
 group.create_array(shape=(2, 2), name="b", dtype="float64")
 group.create_array(shape=(3, 3, 3), name="c", dtype="float64")
 zarr.consolidate_metadata(group.store)
+
+####################################
+
+## Delta codec
+## Not used for now. The delta test data comes for an Atera test file
+# z = zarr.create_array('inst/extdata/zarr_examples/array-array-codecs/delta.zarr', shape=(12, 12),
+#               chunks=(6, 6), filters=[numcodecs.Delta(dtype='u4')], 
+#               dtype='i4', zarr_format=2)
+# z[0, :] = np.arange(start=1, stop=13)
+# z[:, 0] = np.arange(start=1, stop=13)
