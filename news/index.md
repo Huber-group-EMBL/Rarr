@@ -6,6 +6,10 @@
 
 - [`write_zarr_array()`](https://huber-group-embl.github.io/Rarr/reference/write_zarr_array.md)
   now accept non-base array-like data, such as `DelayedArray`s.
+- The legacy Zarr v2 `delta` codec can now be used when reading Zarr
+  arrays. This was prompted by its use in Atera data and is now
+  restricted to a subset of all possible cases. Support may be extended
+  on a needs basis.
 
 ### Breaking changes
 
