@@ -62,6 +62,14 @@
     if (candidate_codec == "delta") {
       # Encoding is already rejected above; only decoding reaches here
       dt <- parse_npy_datatype(cfg$dtype)
+      if (dt$base_type %notin% c("int", "uint")) {
+        stop(
+          "Delta codec only supports integer types.\n",
+          "If you need support for other types, please open an issue at ",
+          "https://github.com/Huber-group-EMBL/Rarr/issues.",
+          call. = FALSE
+        )
+      }
       data_type <- .convert_dtype_version(
         dt$base_type,
         dt$nbytes,

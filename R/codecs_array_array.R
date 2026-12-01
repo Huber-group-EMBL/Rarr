@@ -43,20 +43,38 @@ codec_transpose_decode <- function(array, indices = seq_along(dim(array))) {
   return(array)
 }
 
-codec_delta_decode <- function(array, data_type = NULL) {
+codec_delta_decode <- function(array, data_type) {
   # as.numeric to avoid integer overflow during cumsum
   res <- cumsum(as.numeric(array))
-  if (!is.null(data_type)) {
-    res <- .restrict_range(
-      res,
-      data_type = data_type,
-      out_of_range = "wrap",
-      warn = FALSE
+  if (
+    data_type %in% c("int64", "uint64") && max(abs(res), na.rm = TRUE) > 2L^53L
+  ) {
+    warning(
+      "Delta decoding of '",
+      data_type,
+      "' data exceeded 2^53; R doubles cannot represent these values ",
+      "exactly, so the result may be incorrect.",
+      call. = FALSE
     )
   }
-  if (max(res) <= .Machine$integer.max) {
-    storage.mode(res) <- "integer"
-  }
+  res <- .restrict_range(
+    res,
+    data_type = data_type,
+    out_of_range = "wrap",
+    warn = FALSE
+  )
+
+  storage.mode(res) <- switch(
+    data_type,
+    "uint32" = ,
+    "uint64" = ,
+    "int64" = if (max(abs(res), na.rm = TRUE) > .Machine$integer.max) {
+      "double"
+    } else {
+      "integer"
+    },
+    "integer"
+  )
   dim(res) <- dim(array)
   return(res)
 }
