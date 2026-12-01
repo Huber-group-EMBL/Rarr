@@ -47,6 +47,10 @@ codec_bytes_encode <- function(input, datatype, endian) {
       )
     )
   } else {
+    if (datatype$nbytes == 1L && datatype$base_type %in% c("uint", "bool")) {
+      # Fastest option when applicable
+      return(as.raw(input))
+    }
     if (is.na(endian)) {
       endian <- "little"
     }
