@@ -44,6 +44,16 @@ codec_transpose_decode <- function(array, indices = seq_along(dim(array))) {
 }
 
 codec_delta_decode <- function(array, data_type) {
+  if (length(dim(array)) > 1L) {
+    # FIXME: this requires solving the mess with C/F arrays first
+    stop(
+      "Delta codec only supports 1D arrays for now.\n",
+      "If you need support for higher-dimensional arrays, ",
+      "please open an issue at ",
+      "https://github.com/Huber-group-EMBL/Rarr/issues.",
+      call. = FALSE
+    )
+  }
   # as.numeric to avoid integer overflow during cumsum
   res <- cumsum(as.numeric(array))
   if (
