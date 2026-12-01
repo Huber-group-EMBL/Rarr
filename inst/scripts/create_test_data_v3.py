@@ -318,3 +318,15 @@ z = zarr.create_array(
     overwrite=True
 )
 z[:] = np.arange(10)
+
+# packbits
+z = zarr.create_array(
+    'inst/extdata/zarr_examples/array-bytes-codecs/packbits/bool_numcodecs_packbits.zarr',
+    shape=(10,),
+    chunks=(5,),
+    dtype='b1',
+    filters=zarr.codecs.PackBits(),
+    overwrite=True,
+    compressors=None
+)
+z[:] = [True, False, True, False, False, False, True, False, True, False]
