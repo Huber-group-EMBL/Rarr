@@ -123,7 +123,8 @@ codec_sharding_indexed_decode <- function(
   # Equality comparison (to find empty chunks) then doesn't work properly.
   # We convert empty chunks from -1 to NA to handle them correctly first, and
   # **then** convert to uint64.
-  # FIXME: eventually handle this through read_chunk()
+  # FIXME: eventually handle this through read_chunk(), with a recast codec and
+  # a scalar map from -1 to NA.
   index <- convert_bytes_to_array(
     index_raw,
     "int",
@@ -132,7 +133,12 @@ codec_sharding_indexed_decode <- function(
     endian = config$index_codecs$bytes$configuration[["endian"]]
   )
   index[index == -1L] <- NA
-  index <- int64_to_uint64(index)
+  index <- .restrict_range(
+    index,
+    data_type = "uint64",
+    out_of_range = "wrap",
+    warn = FALSE
+  )
   if (any(index > 2L^53L, na.rm = TRUE)) {
     stop(
       "Some index values exceed 2^53 ",

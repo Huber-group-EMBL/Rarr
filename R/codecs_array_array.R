@@ -46,15 +46,79 @@ codec_transpose_decode <- function(array, indices = seq_along(dim(array))) {
 codec_delta_decode <- function(array, data_type = NULL) {
   # as.numeric to avoid integer overflow during cumsum
   res <- cumsum(as.numeric(array))
-  range <- INT_TYPES_RANGE[[data_type]]
-  if (!is.null(range)) {
-    res <- (res - range[["min"]]) %%
-      (range[["max"]] - range[["min"]] + 1) +
-      range[["min"]]
-    if (max(res) <= .Machine$integer.max) {
-      storage.mode(res) <- "integer"
-    }
+  if (!is.null(data_type)) {
+    res <- .restrict_range(
+      res,
+      data_type = data_type,
+      out_of_range = "wrap",
+      warn = FALSE
+    )
+  }
+  if (max(res) <= .Machine$integer.max) {
+    storage.mode(res) <- "integer"
   }
   dim(res) <- dim(array)
   return(res)
+}
+
+# The following are not actual array-array codecs, but they could be in the
+# future.
+# For now, they can at least be re-used across places
+.restrict_range <- function(
+  array,
+  data_type = NULL,
+  out_of_range = c("clamp", "wrap"),
+  warn = TRUE
+) {
+  out_of_range <- match.arg(out_of_range)
+  type_range <- INT_TYPES_RANGE[[data_type]]
+  max_value <- type_range[["max"]]
+  min_value <- type_range[["min"]]
+
+  # Fast path: min()/max() avoid allocating logical vectors. All-NA input
+  # gives Inf/-Inf (with a warning) and correctly takes the early return.
+  has_positive_overflow <- suppressWarnings(max(array, na.rm = TRUE)) >
+    max_value
+  has_negative_overflow <- suppressWarnings(min(array, na.rm = TRUE)) <
+    min_value
+
+  if (has_positive_overflow) {
+    positive_overflow <- array > max_value
+    .warn(
+      "Some values in 'x' are too large to be represented by the ",
+      "specified data type and will be truncated to the type range ",
+      "(max: ",
+      format(max_value),
+      ")",
+      warn = warn
+    )
+    if (out_of_range == "wrap") {
+      array[positive_overflow] <- (array[positive_overflow] - min_value) %%
+        (max_value - min_value + 1L) +
+        min_value
+    }
+    if (out_of_range == "clamp") {
+      array[positive_overflow] <- max_value
+    }
+  }
+  if (has_negative_overflow) {
+    negative_overflow <- array < min_value
+    .warn(
+      "Some values in 'x' are too small to be represented by the ",
+      "specified data type and will be truncated to the type range ",
+      "(min: ",
+      format(min_value),
+      ")",
+      warn = warn
+    )
+    if (out_of_range == "wrap") {
+      array[negative_overflow] <- (array[negative_overflow] - min_value) %%
+        (max_value - min_value + 1L) +
+        min_value
+    }
+    if (out_of_range == "clamp") {
+      array[negative_overflow] <- min_value
+    }
+  }
+  return(array)
 }

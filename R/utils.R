@@ -201,7 +201,8 @@ is_integerish <- function(x) {
   return(mode)
 }
 
-int64_to_uint64 <- function(x) {
-  x[!is.na(x) & x < 0L] <- x[!is.na(x) & x < 0L] + 2L^64L
-  return(x)
+.warn <- function(..., warn = TRUE) {
+  if (warn) {
+    warning(..., call. = FALSE)
+  }
 }
