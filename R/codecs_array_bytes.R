@@ -214,3 +214,126 @@ codec_sharding_indexed_decode <- function(
 
   return(shard)
 }
+
+codec_packbits_validate <- function(
+  padding_encoding = c("none", "first_byte", "last_byte"),
+  first_bit = 0L,
+  last_bit = NULL
+) {
+  padding_encoding <- match.arg(padding_encoding)
+  if (first_bit < 0L) {
+    stop("`first_bit` packbits codec option must be >= 0L", call. = FALSE)
+  }
+  if (!is.null(last_bit) && last_bit < first_bit) {
+    stop(
+      "`last_bit` packbits codec option must be >= `first_bit`",
+      call. = FALSE
+    )
+  }
+}
+
+codec_packbits_decode <- function(
+  input,
+  outer_chunk_dim,
+  datatype,
+  order,
+  padding_encoding = "none",
+  first_bit = 0L,
+  last_bit = datatype$nbits - 1L,
+  ...
+) {
+  if (datatype$base_type %notin% c("bool", "int", "uint")) {
+    stop(
+      "The packbits codec currently only supports bool, int and uint types.\n",
+      "If you need support for other types, please open an issue at ",
+      "https://github.com/Huber-group-EMBL/Rarr/issues.",
+      call. = FALSE
+    )
+  }
+  if (padding_encoding == "first_byte") {
+    input <- input[-1L]
+  } else if (padding_encoding == "last_byte") {
+    input <- input[-length(input)]
+  }
+  n <- prod(outer_chunk_dim)
+
+  # Unpack
+  bits <- rawToBits(input)
+
+  # Reverse bit order
+  bits <- matrix(bits, nrow = 8L)
+  bits <- as.vector(bits[8:1, , drop = FALSE])
+
+  # Apply first_bit and last_bit selection
+  bits <- matrix(
+    bits[seq_len(n * (last_bit - first_bit + 1L))],
+    nrow = last_bit - first_bit + 1L
+  )
+  full <- matrix(as.raw(0), nrow = datatype$nbytes * 8L, ncol = n)
+  rows <- first_bit + seq_len(last_bit - first_bit + 1L)
+  full[rows, ] <- bits
+
+  # Unpad
+  if (datatype$base_type == "int" && last_bit + 1L < datatype$nbytes * 8L) {
+    upper <- seq.int(last_bit + 2L, datatype$nbytes * 8L)
+    full[upper, ] <- rep(
+      bits[last_bit - first_bit + 1L, ],
+      each = length(upper)
+    )
+  }
+
+  bytes <- packBits(as.vector(full), "raw")
+
+  codec_bytes_decode(
+    bytes,
+    outer_chunk_dim = outer_chunk_dim,
+    datatype = datatype,
+    endian = "little",
+    order = order
+  )
+}
+
+codec_packbits_encode <- function(
+  input,
+  datatype,
+  endian,
+  padding_encoding = "none",
+  first_bit = 0L,
+  last_bit = datatype$nbits - 1L,
+  ...
+) {
+  if (datatype$base_type %notin% c("bool", "int", "uint")) {
+    stop(
+      "The packbits codec currently only supports bool, int and uint types.\n",
+      "If you need support for other types, please open an issue at ",
+      "https://github.com/Huber-group-EMBL/Rarr/issues.",
+      call. = FALSE
+    )
+  }
+  bytes <- codec_bytes_encode(input, datatype = datatype, endian = "little")
+  bits <- rawToBits(bytes)
+
+  # Apply first_bit and last_bit selection
+  bits <- as.vector(matrix(bits, nrow = datatype$nbytes * 8L)[
+    seq.int(first_bit + 1L, last_bit + 1L),
+    ,
+    drop = FALSE
+  ])
+
+  # Pad
+  n_padding <- -length(bits) %% 8L
+  length(bits) <- length(bits) + n_padding
+
+  # Reverse bit order
+  bits <- as.vector(matrix(bits, nrow = 8L)[8:1, , drop = FALSE])
+
+  # Pack
+  packed <- packBits(bits, "raw")
+
+  switch(
+    padding_encoding,
+    "first_byte" = c(as.raw(n_padding), packed),
+    "last_byte" = c(packed, as.raw(n_padding)),
+    packed
+  )
+}
