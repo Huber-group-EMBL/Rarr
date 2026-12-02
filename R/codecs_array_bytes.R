@@ -111,13 +111,14 @@ codec_sharding_indexed_decode <- function(
     function(x) x$name,
     character(1L)
   )
-  if ("crc32c" %in% names(config$index_codecs)) {
-    index_nbytes <- index_nbytes + 4L
-  }
 
   index_location <- config$index_location %||% "end"
   if (index_location == "end") {
-    index_raw <- input[seq.int(to = length(input), length.out = index_nbytes)]
+    end <- length(input)
+    if ("crc32c" %in% names(config$index_codecs)) {
+      end <- end - 4L
+    }
+    index_raw <- input[seq.int(to = end, length.out = index_nbytes)]
   } else {
     index_raw <- input[seq_len(index_nbytes)]
   }
