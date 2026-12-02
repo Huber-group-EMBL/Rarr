@@ -62,6 +62,13 @@
     # In v3, vlen-utf8 applies to 'string' type
     metadata_v3$data_type <- "string"
     metadata_v3$datatype$base_type <- "string"
+  } else if (!is.null(metadata_v3$codecs[["packbits"]])) {
+    metadata_v3$codecs$packbits <- list(
+      name = "packbits",
+      configuration = list(
+        padding_encoding = "first_byte"
+      )
+    )
   } else {
     # For single byte datatypes, we omit the config entirely
     metadata_v3$codecs$bytes <- if (all(dt$nbytes == 1L)) {
