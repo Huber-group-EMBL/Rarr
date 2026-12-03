@@ -646,13 +646,13 @@ update_zarr_array <- function(zarr_array_path, x, index) {
   for (codec in metadata$configured_encoders[["array_array"]]) {
     input_chunk <- codec(input_chunk)
   }
-  # Array to bytes codecs
-  for (codec in metadata$configured_encoders[["array_bytes"]]) {
-    raw_chunk <- codec(
-      input = as.vector(input_chunk),
-      datatype = metadata$datatype
-    )
-  }
+
+  # Array to bytes codec. No loop because only one can exist.
+  raw_chunk <- metadata$configured_encoders[["array_bytes"]][[1]](
+    input = as.vector(input_chunk),
+    datatype = metadata$datatype
+  )
+
   # Bytes to bytes codecs
   for (codec in metadata$configured_encoders[["bytes_bytes"]]) {
     raw_chunk <- codec(bytes = raw_chunk)
