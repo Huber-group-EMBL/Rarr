@@ -72,7 +72,7 @@
 ) {
   if (is.null(s3_client)) {
     is_present <- setNames(
-      file.exists(file.path(zarr_array_path, folders), recycle0 = TRUE),
+      dir.exists(paste0(zarr_array_path, folders, recycle0 = TRUE)),
       folders
     )
   } else {
