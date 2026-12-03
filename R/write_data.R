@@ -648,7 +648,7 @@ update_zarr_array <- function(zarr_array_path, x, index) {
   }
 
   # Array to bytes codec. No loop because only one can exist.
-  raw_chunk <- metadata$configured_encoders[["array_bytes"]][[1]](
+  raw_chunk <- metadata$configured_encoders[["array_bytes"]][[1L]](
     input = as.vector(input_chunk),
     datatype = metadata$datatype
   )

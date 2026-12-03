@@ -286,7 +286,7 @@ read_chunk <- function(
   }
 
   # Bytes -> Array codec. No loop because only one can exist.
-  converted_chunk <- decoders[["array_bytes"]][[1]](
+  converted_chunk <- decoders[["array_bytes"]][[1L]](
     input = chunk_bytes,
     outer_chunk_dim = chunk_dim,
     datatype = datatype,
