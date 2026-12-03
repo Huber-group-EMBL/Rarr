@@ -390,7 +390,7 @@ contents is as expected.
 
 ### Session info
 
-    ## R Under development (unstable) (2026-11-30 r91009)
+    ## R Under development (unstable) (2026-12-02 r91021)
     ## Platform: x86_64-pc-linux-gnu
     ## Running under: Ubuntu 26.04.1 LTS
     ## 
@@ -416,7 +416,7 @@ contents is as expected.
     ## loaded via a namespace (and not attached):
     ##  [1] Matrix_1.7-6        jsonlite_2.0.0      crayon_1.5.3       
     ##  [4] compiler_4.7.0      BiocManager_1.30.27 Rcpp_1.1.2         
-    ##  [7] jquerylib_0.1.4     systemfonts_1.3.4   IRanges_2.48.0     
+    ##  [7] jquerylib_0.1.4     systemfonts_1.3.5   IRanges_2.48.0     
     ## [10] textshaping_1.1.0   yaml_2.3.12         fastmap_1.2.0      
     ## [13] lattice_0.23-1      R6_2.6.1            S4Arrays_1.14.0    
     ## [16] generics_0.1.4      curl_8.2.0          httr2_1.3.0        
