@@ -331,9 +331,7 @@ zarr_overview <- function(
 #'
 #' 1. Parse the `data_type` string into an R-friendly `datatype` list.
 #' 2. Name `codecs` by their `name` field for O(1) lookup.
-#' 3. Inject a default `transpose` codec when absent (R uses F-order so we
-#'    always need to know the intended order).
-#' 4. Replicate the `endian` field across all fields of struct datatypes so
+#' 3. Replicate the `endian` field across all fields of struct datatypes so
 #'    that downstream chunk-reading code can treat it uniformly.
 #'
 #' @param metadata A list as returned by [.read_json_file()] for a Zarr v3
@@ -353,20 +351,6 @@ zarr_overview <- function(
     function(x) x$name,
     character(1L)
   )
-
-  # This needs to happen after we address the scalar edge case
-  if (is.null(metadata$codecs[["transpose"]])) {
-    # We need to make sure this is always present because we do the
-    # reverse of what this codec is telling us (since R uses F-order).
-    # So even when using the implicit default, we need to add it here.
-    metadata$codecs[["transpose"]] <- list(
-      name = "transpose",
-      configuration = list(
-        # Better than seq_along() - 1L because it keeps ALTREP compactness
-        order = seq.int(0L, length.out = length(metadata$shape))
-      )
-    )
-  }
 
   # Set endian to NA for 1-byte types; replicate across struct fields
   if (!is.null(metadata$codecs[["bytes"]])) {

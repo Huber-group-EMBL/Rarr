@@ -77,6 +77,7 @@
     # FIXME: get rid of these directly in the internal
     metadata_v3$codecs <- unname(metadata_v3$codecs)
     metadata_v3$datatype <- NULL
+    metadata_v3$order <- NULL
     write_json(
       metadata_v3,
       file.path(array_path, "zarr.json"),

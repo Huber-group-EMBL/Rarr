@@ -24,7 +24,6 @@ test_that("zarr arrays can be written and read with various compression methods"
       x = x,
       zarr_array_path = path,
       chunk_dim = c(2, 5, 1),
-      order = "F",
       compressor = use_zlib()
     ),
     "interoperability"
@@ -38,7 +37,6 @@ test_that("zarr arrays can be written and read with various compression methods"
       x = x,
       zarr_array_path = path,
       chunk_dim = c(2, 5, 1),
-      order = "F",
       compressor = use_gzip()
     )
   )
@@ -148,8 +146,7 @@ test_that("zarr arrays work with row-major ordering", {
     write_zarr_array(
       x = x2d,
       zarr_array_path = path2d,
-      chunk_dim = c(1, 2),
-      order = "C"
+      chunk_dim = c(1, 2)
     )
   )
   expect_identical(read_zarr_array(path2d), x2d)
@@ -161,8 +158,7 @@ test_that("zarr arrays work with row-major ordering", {
     write_zarr_array(
       x = x3d,
       zarr_array_path = path3d,
-      chunk_dim = c(2, 5, 1),
-      order = "C"
+      chunk_dim = c(2, 5, 1)
     )
   )
   expect_identical(read_zarr_array(path3d), x3d)

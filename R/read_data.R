@@ -241,7 +241,8 @@ read_data <- function(
     decoders = metadata$configured_decoders,
     datatype = metadata$datatype,
     fill_value = metadata$fill_value,
-    index_in_chunk = index_in_chunk
+    index_in_chunk = index_in_chunk,
+    order = metadata$order %||% "C" # order is absent from v3 metadata
   )
 
   # Extract the required elements from the chunk if not a full read.
@@ -269,7 +270,8 @@ read_chunk <- function(
   decoders,
   datatype,
   fill_value,
-  index_in_chunk = NULL
+  index_in_chunk = NULL,
+  order
 ) {
   # Array -> Array codecs (e.g. transpose) may reorder elements, so the index
   # no longer matches the layout of the decoded bytes.
@@ -291,7 +293,8 @@ read_chunk <- function(
     outer_chunk_dim = chunk_dim,
     datatype = datatype,
     fill_value = fill_value,
-    index_in_chunk = index_in_chunk
+    index_in_chunk = index_in_chunk,
+    order = order
   )
 
   # Array -> Array codecs

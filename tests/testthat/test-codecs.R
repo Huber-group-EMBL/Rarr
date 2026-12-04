@@ -64,7 +64,9 @@ test_that("codec: vlen-utf8", {
 
   x <- matrix(c("Paris", "", "\u5317\u4eac", "\U0001f600", "NA", "x"), 2, 3)
   expect_identical(
-    x |> `codec_vlen-utf8_encode`() |> `codec_vlen-utf8_decode`(dim(x)),
+    x |>
+      `codec_vlen-utf8_encode`() |>
+      `codec_vlen-utf8_decode`(dim(x), order = "F"),
     x
   )
 
