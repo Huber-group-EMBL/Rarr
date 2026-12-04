@@ -38,10 +38,6 @@
       array_bytes_codecs
     )
   )
-  if (operation == "encode" && "delta" %in% array_array_codecs) {
-    # delta does not have a spec so we reject it for writing data
-    unsupported_codecs <- c(unsupported_codecs, "delta")
-  }
   if (length(unsupported_codecs) > 0L) {
     stop(
       "The following codecs are not supported: ",
@@ -60,7 +56,6 @@
   for (candidate_codec in array_array_codecs) {
     cfg <- codecs[[candidate_codec]]$configuration
     if (candidate_codec == "delta") {
-      # Encoding is already rejected above; only decoding reaches here
       dt <- parse_npy_datatype(cfg$dtype)
       if (dt$base_type %notin% c("int", "uint")) {
         stop(
@@ -77,9 +72,10 @@
         2L,
         3L
       )
-      array_array_env[["delta"]] <- Partial(
-        codec_delta_decode,
-        data_type = data_type
+      array_array_env[["delta"]] <- switch(
+        operation,
+        "encode" = Partial(codec_delta_encode, data_type = data_type),
+        "decode" = Partial(codec_delta_decode, data_type = data_type)
       )
     }
     if (candidate_codec == "transpose") {

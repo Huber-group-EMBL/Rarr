@@ -43,6 +43,14 @@ codec_transpose_decode <- function(array, indices = seq_along(dim(array))) {
   return(array)
 }
 
+codec_delta_encode <- function(array, data_type) {
+  stop(
+    "The delta codec has no specification for encoding in Zarr v3, ",
+    "so writing is not supported.",
+    call. = FALSE
+  )
+}
+
 codec_delta_decode <- function(array, data_type) {
   if (length(dim(array)) > 1L) {
     # FIXME: this requires solving the mess with C/F arrays first
