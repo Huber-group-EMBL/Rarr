@@ -60,7 +60,7 @@
 
       <h1>Supported Zarr features in Rarr</h1>
             
-            <h4 data-toc-skip class="date">3 December 2026</h4>
+            <h4 data-toc-skip class="date">4 December 2026</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/Huber-group-EMBL/Rarr/blob/devel/vignettes/features.Rmd" class="external-link"><code>vignettes/features.Rmd</code></a></small>
       <div class="d-none name"><code>features.Rmd</code></div>
@@ -278,8 +278,11 @@ behave mostly like a scalar in R).</p>
 <div class="section level3">
 <h3 id="codecs">Codecs<a class="anchor" aria-label="anchor" href="#codecs"></a>
 </h3>
+<p>Please open an <a href="https://github.com/Huber-group-EMBL/Rarr/issues" class="external-link">issue</a> if
+support for a required codec is missing.</p>
+<!-- FIXME: automate the creation of this list from the code -->
 <div class="section level4">
-<h4 id="compression-codecs">Compression codecs<a class="anchor" aria-label="anchor" href="#compression-codecs"></a>
+<h4 id="bytes-bytes-codecs">Bytes-Bytes Codecs<a class="anchor" aria-label="anchor" href="#bytes-bytes-codecs"></a>
 </h4>
 <table class="table">
 <thead><tr class="header">
@@ -289,42 +292,45 @@ behave mostly like a scalar in R).</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>zlib / gzip</code></td>
+<td><code>zlib</code></td>
 <td align="center">✔ / ✔</td>
 <td></td>
 </tr>
 <tr class="even">
+<td><code>gzip</code></td>
+<td align="center">✔ / ✔</td>
+<td></td>
+</tr>
+<tr class="odd">
 <td><code>bzip2</code></td>
 <td align="center">✔ / ✔</td>
 <td></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>blosc</code></td>
 <td align="center">✔ / ✔</td>
 <td></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>LZMA</code></td>
 <td align="center">✔ / ✔</td>
 <td></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>LZ4</code></td>
 <td align="center">✔ / ✔</td>
 <td></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>Zstd</code></td>
 <td align="center">✔ / ✔</td>
 <td></td>
 </tr>
 </tbody>
 </table>
-<p>Please open an <a href="https://github.com/Huber-group-EMBL/Rarr/issues" class="external-link">issue</a> if
-support for a required compression codec is missing.</p>
 </div>
 <div class="section level4">
-<h4 id="other-codecs">Other codecs<a class="anchor" aria-label="anchor" href="#other-codecs"></a>
+<h4 id="array-bytes-codecs">Array-Bytes Codecs<a class="anchor" aria-label="anchor" href="#array-bytes-codecs"></a>
 </h4>
 <table class="table">
 <colgroup>
@@ -344,21 +350,45 @@ support for a required compression codec is missing.</p>
 <td>(via <a href="https://hugogruson.fr/grumpy/" class="external-link">grumpy</a>)</td>
 </tr>
 <tr class="even">
-<td><code>transpose</code></td>
-<td align="center">✔ / ✔</td>
-<td></td>
-</tr>
-<tr class="odd">
 <td><code>VLen-UTF8</code></td>
 <td align="center">✔ / ✔ *</td>
 <td>Through using the <code>data_type = "string"</code> argument in
 <code><a href="../reference/write_zarr_array.html">write_zarr_array()</a></code>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>sharding_indexed</code></td>
 <td align="center">✔ / ❌</td>
 <td></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level4">
+<h4 id="array-array-codecs">Array-Array Codecs<a class="anchor" aria-label="anchor" href="#array-array-codecs"></a>
+</h4>
+<table class="table">
+<colgroup>
+<col width="22%">
+<col width="64%">
+<col width="14%">
+</colgroup>
+<thead><tr class="header">
+<th>Codec</th>
+<th align="center">Status<br>(reading / writing)</th>
+<th>Notes</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>transpose</code></td>
+<td align="center">✔ / ✔</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>delta</code></td>
+<td align="center">✔ / ❌</td>
+<td>Legacy v2 numcodec. Writing is not supported since no specification
+exists for it in v3.</td>
 </tr>
 </tbody>
 </table>

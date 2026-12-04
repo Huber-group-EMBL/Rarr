@@ -390,7 +390,7 @@ contents is as expected.
 
 ### Session info
 
-    ## R Under development (unstable) (2026-12-02 r91021)
+    ## R Under development (unstable) (2026-12-03 r91024)
     ## Platform: x86_64-pc-linux-gnu
     ## Running under: Ubuntu 26.04.1 LTS
     ## 
@@ -423,7 +423,7 @@ contents is as expected.
     ## [19] knitr_1.52          BiocGenerics_0.60.0 paws.storage_0.11.0
     ## [22] bookdown_0.48       desc_1.4.3          paws.common_0.9.0  
     ## [25] bslib_0.12.0        R.utils_2.13.0      rlang_1.3.0        
-    ## [28] cachem_1.1.0        grumpy_0.2.0        xfun_0.63          
+    ## [28] cachem_1.1.0        grumpy_1.0.0        xfun_0.63          
     ## [31] fs_2.1.0            sass_0.5.0          otel_0.3.0         
     ## [34] cli_3.6.6           magrittr_2.0.5      pkgdown_2.2.1      
     ## [37] digest_0.6.39       grid_4.7.0          lifecycle_1.0.5    
