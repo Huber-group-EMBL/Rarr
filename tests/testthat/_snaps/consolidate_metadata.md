@@ -178,30 +178,15 @@
       $consolidated_metadata$metadata$array1$codecs
       $consolidated_metadata$metadata$array1$codecs[[1]]
       $consolidated_metadata$metadata$array1$codecs[[1]]$name
-      [1] "transpose"
-      
-      $consolidated_metadata$metadata$array1$codecs[[1]]$configuration
-      $consolidated_metadata$metadata$array1$codecs[[1]]$configuration$order
-      $consolidated_metadata$metadata$array1$codecs[[1]]$configuration$order[[1]]
-      [1] 1
-      
-      $consolidated_metadata$metadata$array1$codecs[[1]]$configuration$order[[2]]
-      [1] 0
-      
-      
+      [1] "bytes"
       
       
       $consolidated_metadata$metadata$array1$codecs[[2]]
       $consolidated_metadata$metadata$array1$codecs[[2]]$name
-      [1] "bytes"
-      
-      
-      $consolidated_metadata$metadata$array1$codecs[[3]]
-      $consolidated_metadata$metadata$array1$codecs[[3]]$name
       [1] "zstd"
       
-      $consolidated_metadata$metadata$array1$codecs[[3]]$configuration
-      $consolidated_metadata$metadata$array1$codecs[[3]]$configuration$level
+      $consolidated_metadata$metadata$array1$codecs[[2]]$configuration
+      $consolidated_metadata$metadata$array1$codecs[[2]]$configuration$level
       [1] 0
       
       
@@ -262,35 +247,20 @@
       $consolidated_metadata$metadata$array2$codecs
       $consolidated_metadata$metadata$array2$codecs[[1]]
       $consolidated_metadata$metadata$array2$codecs[[1]]$name
-      [1] "transpose"
+      [1] "bytes"
       
       $consolidated_metadata$metadata$array2$codecs[[1]]$configuration
-      $consolidated_metadata$metadata$array2$codecs[[1]]$configuration$order
-      $consolidated_metadata$metadata$array2$codecs[[1]]$configuration$order[[1]]
-      [1] 1
-      
-      $consolidated_metadata$metadata$array2$codecs[[1]]$configuration$order[[2]]
-      [1] 0
-      
+      $consolidated_metadata$metadata$array2$codecs[[1]]$configuration$endian
+      [1] "little"
       
       
       
       $consolidated_metadata$metadata$array2$codecs[[2]]
       $consolidated_metadata$metadata$array2$codecs[[2]]$name
-      [1] "bytes"
-      
-      $consolidated_metadata$metadata$array2$codecs[[2]]$configuration
-      $consolidated_metadata$metadata$array2$codecs[[2]]$configuration$endian
-      [1] "little"
-      
-      
-      
-      $consolidated_metadata$metadata$array2$codecs[[3]]
-      $consolidated_metadata$metadata$array2$codecs[[3]]$name
       [1] "zstd"
       
-      $consolidated_metadata$metadata$array2$codecs[[3]]$configuration
-      $consolidated_metadata$metadata$array2$codecs[[3]]$configuration$level
+      $consolidated_metadata$metadata$array2$codecs[[2]]$configuration
+      $consolidated_metadata$metadata$array2$codecs[[2]]$configuration$level
       [1] 0
       
       

@@ -79,30 +79,12 @@
       )
     }
     if (candidate_codec == "transpose") {
-      # R is already F ordered, so we reverse the order in config
       order <- unlist(cfg$order) + 1L
-      if (length(order) > 1L && !is.consecutive(order, direction = "either")) {
-        stop(
-          "This transpose configuration is currently unsupported. ",
-          "Please open an issue requesting support at ",
-          "https://github.com/Huber-group-EMBL/Rarr/issues.",
-          call. = FALSE
-        )
-      }
-      if ("sharding_indexed" %notin% array_bytes_codecs) {
-        # For sharding_indexed, the bytes->array function already transposes the
-        # array, so we don't need to reverse the order here.
-        # FIXME: I'm probably overcomplicating this. A better process within the
-        # sharding codec would avoid the special case here.
-        order <- rev(order)
-      }
-      if (is.unsorted(order)) {
-        array_array_env[["transpose"]] <- switch(
-          operation,
-          "encode" = Partial(codec_transpose_encode, indices = order),
-          "decode" = Partial(codec_transpose_decode, indices = order)
-        )
-      }
+      array_array_env[["transpose"]] <- switch(
+        operation,
+        "encode" = Partial(codec_transpose_encode, indices = order + 1L),
+        "decode" = Partial(codec_transpose_decode, indices = order + 1L)
+      )
     }
   }
 
@@ -115,22 +97,6 @@
         function(x) x$name,
         FUN.VALUE = character(1L)
       ))
-    # Inner chunks are C-ordered like any other chunk, so inject the same default
-    # transpose codec that is added for unsharded arrays.
-    if (is.null(inner_codecs[["transpose"]])) {
-      inner_codecs <- c(
-        list(
-          transpose = list(
-            name = "transpose",
-            # Better than seq_along() - 1L for ALTREP representation
-            configuration = list(
-              order = seq.int(0L, length(cfg$chunk_shape) - 1L)
-            )
-          )
-        ),
-        inner_codecs
-      )
-    }
     configured_inner_codecs <- .configure_codecs(
       inner_codecs,
       operation = operation

@@ -199,7 +199,7 @@ create_empty_zarr_array <- function(
   dim,
   chunk_dim,
   data_type,
-  order = c("F", "C"),
+  order = NULL,
   compressor = use_zstd(),
   fill_value = NULL,
   nchar = NULL,
@@ -213,7 +213,14 @@ create_empty_zarr_array <- function(
       call. = FALSE
     )
   }
-  order <- match.arg(order)
+  if (!is.null(order)) {
+    warning(
+      "The `order` argument is deprecated ",
+      "and will be removed in a future version of Rarr.",
+      call. = FALSE
+    )
+  }
+  order <- if (zarr_version == 2L) "F" else "C"
 
   dt <- .check_datatype(
     data_type = data_type,
@@ -302,7 +309,7 @@ write_zarr_array <- function(
   zarr_array_path,
   chunk_dim,
   data_type = type(x),
-  order = c("F", "C"),
+  order = NULL,
   compressor = use_zstd(),
   fill_value = NULL,
   nchar = NULL,
@@ -592,7 +599,8 @@ update_zarr_array <- function(zarr_array_path, x, index) {
         chunk_dim = chunk_dim,
         decoders = metadata$configured_decoders,
         datatype = metadata$datatype,
-        fill_value = metadata$fill_value
+        fill_value = metadata$fill_value,
+        order = metadata$order %||% "C"
       )
     } else {
       chunk_in_mem <- array(
@@ -645,6 +653,15 @@ update_zarr_array <- function(zarr_array_path, x, index) {
   # Array to array codecs
   for (codec in metadata$configured_encoders[["array_array"]]) {
     input_chunk <- codec(input_chunk)
+  }
+
+  order <- metadata$order %||% "C"
+  if (order == "C") {
+    # No need to restore dimensions are we'll flatten it just after.
+    input_chunk <- codec_transpose_encode(
+      input_chunk,
+      indices = rev(seq_along(dim(input_chunk)))
+    )
   }
 
   # Array to bytes codec. No loop because only one can exist.
