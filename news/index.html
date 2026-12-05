@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">Rarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.3.12</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.3.13</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,6 +46,7 @@
 <ul><li>
 <code><a href="../reference/write_zarr_array.html">write_zarr_array()</a></code> now accept non-base array-like data, such as <code>DelayedArray</code>s.</li>
 <li>The legacy Zarr v2 <code>delta</code> codec can now be used when reading Zarr arrays. This was prompted by its use in Atera data and is now restricted to a subset of all possible cases. Support may be extended on a needs basis.</li>
+<li>The <code>crc32c</code> codec is now supported for both reading and writing. Its use requires installing the <a href="https://github.com/eddelbuettel/digest" class="external-link">digest</a> package.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="breaking-changes-2-3">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-2-3"></a></h3>

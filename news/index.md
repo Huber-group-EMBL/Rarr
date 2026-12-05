@@ -10,6 +10,9 @@
   arrays. This was prompted by its use in Atera data and is now
   restricted to a subset of all possible cases. Support may be extended
   on a needs basis.
+- The `crc32c` codec is now supported for both reading and writing. Its
+  use requires installing the
+  [digest](https://github.com/eddelbuettel/digest) package.
 
 ### Breaking changes
 
