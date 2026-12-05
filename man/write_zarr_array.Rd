@@ -9,7 +9,7 @@ write_zarr_array(
   zarr_array_path,
   chunk_dim,
   data_type = type(x),
-  order = c("F", "C"),
+  order = NULL,
   compressor = use_zstd(),
   fill_value = NULL,
   nchar = NULL,
