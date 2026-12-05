@@ -127,6 +127,10 @@ codec_zstd_encode <- function(bytes, ...) {
 }
 
 codec_crc32c_decode <- function(bytes, ...) {
+  # NOTE: digest docs say:
+  # > For crc32c, the portable (i.e. non-hardware accelerated) version from
+  # > Google is used.
+  # If we want hardware-accelerated CRC32C, we may need to vendor it.
   len <- length(bytes)
   checksum <- bytes[seq.int(from = len, by = -1L, length.out = 4L)]
   content <- bytes[seq.int(1L, len - 4L)]
@@ -142,6 +146,10 @@ codec_crc32c_decode <- function(bytes, ...) {
 }
 
 codec_crc32c_encode <- function(bytes, ...) {
+  # NOTE: digest docs say:
+  # > For crc32c, the portable (i.e. non-hardware accelerated) version from
+  # > Google is used.
+  # If we want hardware-accelerated CRC32C, we may need to vendor it.
   checksum <- digest::digest(
     bytes,
     algo = "crc32c",
