@@ -1,10 +1,12 @@
 # -- Transpose -------------------
-codec_transpose_encode <- function(array, indices = seq_along(dim(array))) {
-  aperm(array, indices)
+codec_transpose_encode <- function(array, order = seq_along(dim(array))) {
+  aperm(array, unlist(order) + 1L)
 }
 
-codec_transpose_decode <- function(array, indices = seq_along(dim(array))) {
-  aperm(array, order(indices))
+codec_transpose_decode <- function(array, order = seq_along(dim(array))) {
+  # base:: prefix because the var name (taken from the codec config) shadows
+  # the order() function in the global environment.
+  aperm(array, base::order(unlist(order) + 1L))
 }
 
 codec_delta_encode <- function(array, data_type) {

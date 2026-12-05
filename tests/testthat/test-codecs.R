@@ -2,12 +2,12 @@ test_that("codec: transpose", {
   x <- array(1:60, dim = c(3, 4, 5))
 
   for (perm in list(
-    c(1L, 2L, 3L),
-    c(3L, 2L, 1L),
-    c(2L, 3L, 1L),
-    c(3L, 1L, 2L),
-    c(1L, 3L, 2L),
-    c(2L, 1L, 3L)
+    c(0L, 1L, 2L),
+    c(2L, 1L, 0L),
+    c(1L, 2L, 0L),
+    c(2L, 0L, 1L),
+    c(0L, 2L, 1L),
+    c(1L, 0L, 2L)
   )) {
     decoded <- codec_transpose_encode(x, perm) |>
       codec_transpose_decode(perm)
