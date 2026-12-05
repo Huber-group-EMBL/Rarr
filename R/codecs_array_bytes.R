@@ -169,17 +169,17 @@ codec_sharding_indexed_decode <- function(
   # Inner chunks that don't overlap `index_in_chunk` are discarded by the
   # caller, so skip reading and decoding them. They stay as `fill_value`.
   needed <- TRUE
-  # if (
-  #   !is.null(index_in_chunk) &&
-  #     !identical(index_in_chunk, lapply(outer_chunk_dim, seq_len))
-  # ) {
-  #   needed <- lapply(seq_len(nb_dims), function(d) {
-  #     flag <- logical(index_shape[[d + 1L]])
-  #     flag[(index_in_chunk[[d]] - 1L) %/% chunk_dim[[d]] + 1L] <- TRUE
-  #     flag
-  #   })
-  #   needed <- as.vector(Reduce(function(a, b) outer(a, b, `&`), needed))
-  # }
+  if (
+    !is.null(index_in_chunk) &&
+      !identical(index_in_chunk, lapply(outer_chunk_dim, seq_len))
+  ) {
+    needed <- lapply(seq_len(nb_dims), function(d) {
+      flag <- logical(n_chunks_per_dim[[d]])
+      flag[(index_in_chunk[[d]] - 1L) %/% chunk_dim[[d]] + 1L] <- TRUE
+      flag
+    })
+    needed <- as.vector(Reduce(function(a, b) outer(a, b, `&`), needed))
+  }
 
   # FIXME: Once stores are implemented, treat this as a memory store and use
   # `read_data()` directly
