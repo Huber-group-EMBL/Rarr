@@ -86,13 +86,16 @@
         "encode" = Partial(codec_delta_encode, data_type = data_type),
         "decode" = Partial(codec_delta_decode, data_type = data_type)
       )
-    }
-    if (candidate_codec == "transpose") {
-      order <- unlist(cfg$order) + 1L
-      array_array_env[["transpose"]] <- switch(
+    } else {
+      func_name <- paste(
+        "codec",
+        candidate_codec,
         operation,
-        "encode" = Partial(codec_transpose_encode, indices = order + 1L),
-        "decode" = Partial(codec_transpose_decode, indices = order + 1L)
+        sep = "_"
+      )
+      array_array_env[[candidate_codec]] <- Partial_with_splicing(
+        func_name,
+        !!!cfg
       )
     }
   }
