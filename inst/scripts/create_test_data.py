@@ -247,3 +247,8 @@ zarr.consolidate_metadata(group.store)
 #               dtype='i4', zarr_format=2)
 # z[0, :] = np.arange(start=1, stop=13)
 # z[:, 0] = np.arange(start=1, stop=13)
+
+# CRC32C codec
+z = zarr.open('inst/extdata/zarr_examples/compression/crc32c_numcodecs.zarr', mode='w', shape=(10,),
+              chunks=(10,), dtype='i4', order="F", compressor=numcodecs.CRC32C(), zarr_format=2)
+z[:] = np.arange(start=0, stop=10)

@@ -307,3 +307,14 @@ z = zarr.create_array(
     overwrite=True
 )
 z[:] = np.arange(24).reshape(6, 4) + 1
+
+# CRC32C
+z = zarr.create_array(
+    'inst/extdata/zarr_examples/compression/crc32c_v3.zarr',
+    shape=(10,),
+    chunks=(5,),
+    dtype='i4',
+    compressors=[zarr.codecs.Crc32cCodec()],
+    overwrite=True
+)
+z[:] = np.arange(10)

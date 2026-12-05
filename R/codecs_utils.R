@@ -48,6 +48,15 @@
       call. = FALSE
     )
   }
+  if (
+    any(c("crc32c", "numcodecs.crc32c") %in% bytes_bytes_codecs) &&
+      !requireNamespace("digest", quietly = TRUE)
+  ) {
+    stop(
+      "The 'crc32c' codec requires the 'digest' package. Please install it.",
+      call. = FALSE
+    )
+  }
 
   bytes_bytes_env <- list()
   array_array_env <- list()
@@ -124,6 +133,7 @@
       "numcodecs.zlib" = "zlib",
       "numcodecs.bz2" = "bz2",
       "numcodecs.lzma" = "lzma",
+      "numcodecs.crc32c" = "crc32c",
       "zstd" = if (has_zstd()) {
         "zstd"
       } else {
