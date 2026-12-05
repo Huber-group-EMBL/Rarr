@@ -5,7 +5,7 @@
 #'
 #' 1. If the target type is an integer type narrower than R's native
 #'    representation (`int8`, `int16`), clamp out-of-range values via
-#'    `.truncate_overflow()`. Floats are not clamped, since `writeBin()`
+#'    `.restrict_range()`. Floats are not clamped, since `writeBin()`
 #'    follows IEEE 754 when narrowing to `float32`, values beyond its range
 #'    become `Inf` or `-Inf`.
 #' 2. If the target type is `bool`, warn when `x` contains `NA` values (which
@@ -26,10 +26,11 @@
     is_scalar_type &&
       data_type %in% c("int8", "int16", "uint8", "uint16", "uint32", "uint64")
   ) {
-    x <- .truncate_overflow(
+    x <- .restrict_range(
       x,
-      metadata$datatype$nbytes,
-      signed = startsWith(data_type, "int")
+      data_type = data_type,
+      out_of_range = "clamp",
+      warn = TRUE
     )
   }
 
@@ -53,49 +54,6 @@
       "Use a known mask value (typically, a string absent from your data) to preserve NA values.",
       call. = FALSE
     )
-  }
-  return(x)
-}
-
-.truncate_overflow <- function(x, nbytes, signed = TRUE) {
-  if (signed) {
-    max_value <- 2L^(nbytes * 8L - 1L) - 1L
-    min_value <- -max_value - 1L
-  } else {
-    max_value <- 2L^(nbytes * 8L) - 1L
-    min_value <- 0L
-  }
-
-  # Fast path: min()/max() avoid allocating logical vectors. All-NA input
-  # gives Inf/-Inf (with a warning) and correctly takes the early return.
-  has_positive_overflow <- suppressWarnings(max(x, na.rm = TRUE)) > max_value
-  has_negative_overflow <- suppressWarnings(min(x, na.rm = TRUE)) < min_value
-
-  if (has_positive_overflow) {
-    positive_overflow <- x > max_value
-    warning(
-      "Some values in 'x' are too large to be represented by the ",
-      "specified data type and will be truncated to the type range ",
-      "(max: ",
-      format(max_value),
-      ")",
-      call. = FALSE
-    )
-    storage.mode(max_value) <- storage.mode(x)
-    x[positive_overflow] <- max_value
-  }
-  if (has_negative_overflow) {
-    negative_overflow <- x < min_value
-    warning(
-      "Some values in 'x' are too small to be represented by the ",
-      "specified data type and will be truncated to the type range ",
-      "(min: ",
-      format(min_value),
-      ")",
-      call. = FALSE
-    )
-    storage.mode(min_value) <- storage.mode(x)
-    x[negative_overflow] <- min_value
   }
   return(x)
 }
@@ -184,6 +142,7 @@
 #' Implemented in C so it exits at the first mismatch without allocating.
 #'
 #' @keywords internal
+#' @noRd
 .is_all_fill <- function(x, fill) {
   .Call("is_all_fill", x, fill, PACKAGE = "Rarr")
 }

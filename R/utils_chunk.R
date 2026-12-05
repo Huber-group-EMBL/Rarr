@@ -88,7 +88,7 @@
           full_chunk = setNames(
             c(
               rep_len(TRUE, length(positions_by_chunk) - 1L),
-              length(chopped[length(chopped)]) == chunk_size
+              length(chopped[[length(chopped)]]) == chunk_size
             ),
             names(positions_by_chunk)
           )
@@ -130,9 +130,9 @@
           ),
           full_chunk = setNames(
             c(
-              FALSE,
+              first_len == chunk_size,
               rep_len(TRUE, rest %/% chunk_size),
-              last_len > 0L
+              if (last_len > 0L) FALSE
             ),
             ids
           )

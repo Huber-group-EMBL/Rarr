@@ -1,28 +1,18 @@
 test_that("codec: transpose", {
   x <- array(1:60, dim = c(3, 4, 5))
 
-  expect_identical(
-    x |> codec_transpose_encode(c(1, 2, 3)),
-    x
-  )
-
-  ind <- c(2, 3, 1)
-  expect_identical(
-    x |> codec_transpose_encode(ind) |> codec_transpose_decode(ind),
-    x
-  )
-
-  ind <- c(3, 1, 2)
-  expect_identical(
-    x |> codec_transpose_encode(ind) |> codec_transpose_decode(ind),
-    x
-  )
-
-  ind <- c(1, 3, 2)
-  expect_identical(
-    x |> codec_transpose_encode(ind) |> codec_transpose_decode(ind),
-    x
-  )
+  for (perm in list(
+    c(1L, 2L, 3L),
+    c(3L, 2L, 1L),
+    c(2L, 3L, 1L),
+    c(3L, 1L, 2L),
+    c(1L, 3L, 2L),
+    c(2L, 1L, 3L)
+  )) {
+    decoded <- codec_transpose_encode(x, perm) |>
+      codec_transpose_decode(perm)
+    expect_identical(decoded, x)
+  }
 })
 
 test_that("codec: vlen-utf8", {
@@ -64,7 +54,9 @@ test_that("codec: vlen-utf8", {
 
   x <- matrix(c("Paris", "", "\u5317\u4eac", "\U0001f600", "NA", "x"), 2, 3)
   expect_identical(
-    x |> `codec_vlen-utf8_encode`() |> `codec_vlen-utf8_decode`(dim(x)),
+    x |>
+      `codec_vlen-utf8_encode`() |>
+      `codec_vlen-utf8_decode`(dim(x), order = "F"),
     x
   )
 

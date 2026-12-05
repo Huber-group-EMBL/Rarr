@@ -42,32 +42,20 @@
       )
     },
     fill_value = metadata$fill_value,
+    order = metadata$order,
     codecs = list()
   )
-
-  n_dims <- length(metadata_v3$shape)
-  # Transpose codec only makes sense for more than 1 dimension
-  if (n_dims > 1L) {
-    metadata_v3$codecs$transpose <- list(
-      name = "transpose",
-      configuration = list(
-        order = switch(
-          # Other options with seq_along() and rev() lose the compact
-          # ALTREP representation
-          metadata$order,
-          # default in numpy is "C"
-          "C" = seq.int(from = 0L, to = n_dims - 1L), # zero indexed
-
-          "F" = seq.int(from = n_dims - 1L, to = 0L)
-        )
-      )
-    )
-  }
 
   for (filter in metadata$filters) {
     metadata_v3$codecs[[filter$id]] <- list(
       name = filter$id
     )
+    # Has config
+    if (length(filter) > 1L) {
+      metadata_v3$codecs[[filter$id]]$configuration <- filter[
+        names(filter) != "id"
+      ]
+    }
   }
 
   if (!is.null(metadata_v3$codecs[["vlen-utf8"]])) {

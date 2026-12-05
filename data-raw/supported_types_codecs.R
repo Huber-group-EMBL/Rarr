@@ -11,7 +11,7 @@ CODEC_BYTES_BYTES <- c(
   "numcodecs.lz4",
   "zstd"
 )
-CODEC_ARRAY_ARRAY <- c("transpose")
+CODEC_ARRAY_ARRAY <- c("transpose", "delta")
 CODEC_ARRAY_BYTES <- c("bytes", "vlen-utf8", "sharding_indexed")
 
 SUPPORTED_V3_TYPES <- list(
@@ -47,6 +47,27 @@ METADATA_V3_FILES <- c(
   "zarr.json"
 )
 
+INT_TYPES_RANGE <- list(
+  "int8" = list(
+    min = as.integer(-2L^(8L - 1L)),
+    max = as.integer(2L^(8L - 1L) - 1L)
+  ),
+  "int16" = list(
+    min = as.integer(-2L^(16L - 1L)),
+    max = as.integer(2L^(16L - 1L) - 1L)
+  ),
+  "int32" = list(
+    min = -2L^(32L - 1L),
+    max = as.integer(2L^(32L - 1L) - 1L)
+  ),
+  "int64" = list(min = -2L^(64L - 1L), max = 2L^(64L - 1L) - 1L),
+  "uint8" = list(min = 0L, max = as.integer(2L^8L - 1L)),
+  "uint16" = list(min = 0L, max = as.integer(2L^16L - 1L)),
+  "uint32" = list(min = 0L, max = 2L^32L - 1L),
+  "uint64" = list(min = 0L, max = 2L^64L - 1L)
+) |>
+  list2env(hash = TRUE, parent = emptyenv())
+
 usethis::use_data(
   SUPPORTED_V3_TYPES,
   CODEC_BYTES_BYTES,
@@ -55,6 +76,7 @@ usethis::use_data(
   METADATA_V2_FILES,
   METADATA_V3_FILES,
   SUPPORTED_KEY_ENCODINGS,
+  INT_TYPES_RANGE,
   internal = TRUE,
   overwrite = TRUE
 )

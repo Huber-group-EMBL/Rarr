@@ -71,27 +71,36 @@ Scalars can only be written via `update_zarr_array()`. `write_zarr_array()` requ
 
 ### Codecs
 
-#### Compression codecs
+Please open an [issue](https://github.com/Huber-group-EMBL/Rarr/issues) if support for a required codec is missing.
+
+<!-- FIXME: automate the creation of this list from the code -->
+
+#### Bytes-Bytes Codecs
 
 | Library     | Status<br/>(reading / writing) | Notes |
 |-------------|:-------------------:|-------|
-|`zlib / gzip`| &#x2714; / &#x2714; | |
+|`zlib`       | &#x2714; / &#x2714; | |
+|`gzip`       | &#x2714; / &#x2714; | |
 |`bzip2`      | &#x2714; / &#x2714; | |
 |`blosc`      | &#x2714; / &#x2714; | |
 |`LZMA `      | &#x2714; / &#x2714; | |
 |`LZ4`        | &#x2714; / &#x2714; | |
 |`Zstd`       | &#x2714; / &#x2714; | |
 
-Please open an [issue](https://github.com/Huber-group-EMBL/Rarr/issues) if support for a required compression codec is missing.
-
-#### Other codecs
+#### Array-Bytes Codecs
 
 | Codec     | Status<br/>(reading / writing) | Notes |
 |-----------|:------------------------------:|-------|
 |`endian`   | &#x2714; / &#x274C;            | (via `{grumpy}`) |
-|`transpose`| &#x2714; / &#x2714;            |       |
 |`VLen-UTF8`| &#x2714; / &#x2714; *          | Through using the `data_type = "string"` argument in `write_zarr_array()` |
 |`sharding_indexed` | &#x2714; / &#x274C;    |  |
+
+#### Array-Array Codecs
+
+| Codec     | Status<br/>(reading / writing) | Notes |
+|-----------|:------------------------------:|-------|
+|`transpose`| &#x2714; / &#x2714;            |       |
+|`delta`    | &#x2714; / &#x274C;            | Legacy v2 numcodec. Writing is not supported since no specification exists for it in v3. |
 
 ### Optional fields or features
 
