@@ -341,6 +341,7 @@ zarr_overview <- function(
 #' @returns The modified `metadata` list.
 #'
 #' @keywords internal
+#' @noRd
 .normalize_v3_metadata <- function(metadata) {
   metadata$datatype <- .parse_datatype_v3(metadata$data_type)
 
