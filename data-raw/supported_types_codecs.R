@@ -13,7 +13,7 @@ CODEC_BYTES_BYTES <- c(
   "crc32c",
   "numcodecs.crc32c"
 )
-CODEC_ARRAY_ARRAY <- c("transpose", "delta")
+CODEC_ARRAY_ARRAY <- c("transpose", "delta", "reshape")
 CODEC_ARRAY_BYTES <- c("bytes", "vlen-utf8", "sharding_indexed")
 
 SUPPORTED_V3_TYPES <- list(

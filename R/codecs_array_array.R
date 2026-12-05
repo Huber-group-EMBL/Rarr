@@ -63,6 +63,34 @@ codec_delta_decode <- function(array, data_type) {
   return(res)
 }
 
+codec_reshape_encode <- function(array, shape) {
+  stop(
+    "The reshape codec is not yet implemented for encoding.\n",
+    "Please open an issue at ",
+    "https://github.com/Huber-group-EMBL/Rarr/issues ",
+    "to request this feature.",
+    call. = FALSE
+  )
+}
+
+codec_reshape_decode <- function(array, shape) {
+  # TODO: validate first
+  size <- vector("integer", length(shape))
+  list_element <- vapply(shape, is.list, FUN.VALUE = logical(1))
+  size[!list_element] <- unlist(shape[!list_element])
+  size[list_element] <- vapply(
+    which(list_element),
+    function(x) {
+      prod(dim(array)[unlist(shape[[x]]) + 1L])
+    },
+    FUN.VALUE = numeric(1)
+  )
+  size[size == -1L] <- prod(dim(array)) / prod(size[size != -1L])
+
+  dim(array) <- size
+  return(array)
+}
+
 # The following are not actual array-array codecs, but they could be in the
 # future.
 # For now, they can at least be re-used across places
