@@ -86,6 +86,7 @@ Please open an [issue](https://github.com/Huber-group-EMBL/Rarr/issues) if suppo
 |`LZMA `      | &#x2714; / &#x2714; | |
 |`LZ4`        | &#x2714; / &#x2714; | |
 |`Zstd`       | &#x2714; / &#x2714; | |
+|`crc32c`     | &#x2714; / &#x2714; | |
 
 #### Array-Bytes Codecs
 

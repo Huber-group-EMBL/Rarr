@@ -74,6 +74,15 @@ test_that("codec: gzip", {
   )
 })
 
+test_that("codec: crc32c", {
+  x <- charToRaw("Hello, world!")
+  crc32c <- codec_crc32c_encode(x)
+  expect_identical(
+    codec_crc32c_decode(crc32c),
+    x
+  )
+})
+
 test_that("unsupported codec", {
   invalid_codec <- withr::local_tempfile(fileext = ".zarr")
   dir.create(invalid_codec)

@@ -125,3 +125,29 @@ codec_zstd_decode <- function(bytes, ...) {
 codec_zstd_encode <- function(bytes, ...) {
   memCompress(bytes, type = "zstd")
 }
+
+codec_crc32c_decode <- function(bytes, ...) {
+  len <- length(bytes)
+  checksum <- bytes[seq.int(from = len, by = -1L, length.out = 4L)]
+  content <- bytes[seq.int(1L, len - 4L)]
+  if (
+    !identical(
+      digest::digest(content, algo = "crc32c", serialize = FALSE, raw = TRUE),
+      checksum
+    )
+  ) {
+    stop("CRC32C checksum mismatch.")
+  }
+  return(content)
+}
+
+codec_crc32c_encode <- function(bytes, ...) {
+  checksum <- digest::digest(
+    bytes,
+    algo = "crc32c",
+    serialize = FALSE,
+    raw = TRUE
+  ) |>
+    rev()
+  return(c(bytes, checksum))
+}

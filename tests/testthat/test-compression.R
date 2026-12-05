@@ -92,3 +92,27 @@ test_that("v3 numcodecs only compression codecs can be read", {
     ))
   )
 })
+
+test_that("crc32c", {
+  read_zarr_array(system.file(
+    "extdata",
+    "zarr_examples",
+    "compression",
+    "crc32c_v3.zarr",
+    package = "Rarr"
+  )) |>
+    expect_identical(array(0L:9L)) |>
+    expect_no_error() |>
+    expect_no_warning()
+
+  read_zarr_array(system.file(
+    "extdata",
+    "zarr_examples",
+    "compression",
+    "crc32c_numcodecs.zarr",
+    package = "Rarr"
+  )) |>
+    expect_identical(array(0L:9L)) |>
+    expect_no_error() |>
+    expect_no_warning()
+})

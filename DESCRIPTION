@@ -35,6 +35,7 @@ Imports:
     utils
 Suggests:
     BiocStyle,
+    digest,
     knitr,
     progressr,
     rmarkdown,
