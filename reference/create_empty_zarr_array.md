@@ -10,7 +10,7 @@ create_empty_zarr_array(
   dim,
   chunk_dim,
   data_type,
-  order = c("F", "C"),
+  order = NULL,
   compressor = use_zstd(),
   fill_value = NULL,
   nchar = NULL,

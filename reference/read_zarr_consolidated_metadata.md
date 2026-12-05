@@ -115,6 +115,9 @@ head(m)
 #> $a$fill_value
 #> [1] 0
 #> 
+#> $a$order
+#> [1] "C"
+#> 
 #> $a$codecs
 #> $a$codecs$bytes
 #> $a$codecs$bytes$name
@@ -207,17 +210,10 @@ head(m)
 #> $b$fill_value
 #> [1] 0
 #> 
+#> $b$order
+#> [1] "C"
+#> 
 #> $b$codecs
-#> $b$codecs$transpose
-#> $b$codecs$transpose$name
-#> [1] "transpose"
-#> 
-#> $b$codecs$transpose$configuration
-#> $b$codecs$transpose$configuration$order
-#> [1] 0 1
-#> 
-#> 
-#> 
 #> $b$codecs$bytes
 #> $b$codecs$bytes$name
 #> [1] "bytes"
@@ -315,17 +311,10 @@ head(m)
 #> $c$fill_value
 #> [1] 0
 #> 
+#> $c$order
+#> [1] "C"
+#> 
 #> $c$codecs
-#> $c$codecs$transpose
-#> $c$codecs$transpose$name
-#> [1] "transpose"
-#> 
-#> $c$codecs$transpose$configuration
-#> $c$codecs$transpose$configuration$order
-#> [1] 0 1 2
-#> 
-#> 
-#> 
 #> $c$codecs$bytes
 #> $c$codecs$bytes$name
 #> [1] "bytes"

@@ -390,7 +390,7 @@ contents is as expected.
 
 ### Session info
 
-    ## R Under development (unstable) (2026-12-03 r91024)
+    ## R Under development (unstable) (2026-12-04 r91029)
     ## Platform: x86_64-pc-linux-gnu
     ## Running under: Ubuntu 26.04.1 LTS
     ## 
@@ -411,7 +411,7 @@ contents is as expected.
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] progressr_1.1.0  Rarr_2.3.11      BiocStyle_2.42.0
+    ## [1] progressr_1.1.0  Rarr_2.3.12      BiocStyle_2.42.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] Matrix_1.7-6        jsonlite_2.0.0      crayon_1.5.3       
@@ -420,14 +420,14 @@ contents is as expected.
     ## [10] textshaping_1.1.0   yaml_2.3.12         fastmap_1.2.0      
     ## [13] lattice_0.23-1      R6_2.6.1            S4Arrays_1.14.0    
     ## [16] generics_0.1.4      curl_8.2.0          httr2_1.3.0        
-    ## [19] knitr_1.52          BiocGenerics_0.60.0 paws.storage_0.11.0
+    ## [19] knitr_1.52          BiocGenerics_0.60.1 paws.storage_0.11.0
     ## [22] bookdown_0.48       desc_1.4.3          paws.common_0.9.0  
     ## [25] bslib_0.12.0        R.utils_2.13.0      rlang_1.3.0        
     ## [28] cachem_1.1.0        grumpy_1.0.0        xfun_0.63          
     ## [31] fs_2.1.0            sass_0.5.0          otel_0.3.0         
     ## [34] cli_3.6.6           magrittr_2.0.5      pkgdown_2.2.1      
     ## [37] digest_0.6.39       grid_4.7.0          lifecycle_1.0.5    
-    ## [40] R.methodsS3_1.8.2   R.oo_1.27.1         S4Vectors_0.52.0   
+    ## [40] R.methodsS3_1.8.2   R.oo_1.27.1         S4Vectors_0.52.1   
     ## [43] glue_1.8.1          evaluate_1.0.5      ragg_1.5.2         
     ## [46] abind_1.4-8         stats4_4.7.0        rmarkdown_2.32     
     ## [49] tools_4.7.0         htmltools_0.5.9

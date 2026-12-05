@@ -16,6 +16,12 @@
 - The new default for writing character arrays is VLen-UTF8.
   Fixed-length strings can still be written by explicitly specifying
   `data_type = "|S"` or `data_type = "<U"`.
+- The `order` argument in
+  [`write_zarr_array()`](https://huber-group-embl.github.io/Rarr/reference/write_zarr_array.md)
+  and
+  [`create_empty_zarr_array()`](https://huber-group-embl.github.io/Rarr/reference/create_empty_zarr_array.md)
+  is now deprecated (as in Zarr v3 specification). Zarr v2 files in both
+  F and C order can still be read.
 
 ### Minor improvements
 
@@ -38,6 +44,7 @@
 - [`update_zarr_array()`](https://huber-group-embl.github.io/Rarr/reference/update_zarr_array.md)
   correctly removes existing chunks when the update process would make
   them full of fill values. Thanks to a patch from Chen-Yang Su.
+- Complex `configuration` for `transpose` codec are not correct.
 
 ### Build changes
 

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">Rarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.3.11</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.3.12</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,6 +50,7 @@
 <div class="section level3">
 <h3 id="breaking-changes-2-3">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-2-3"></a></h3>
 <ul><li>The new default for writing character arrays is VLen-UTF8. Fixed-length strings can still be written by explicitly specifying <code>data_type = "|S"</code> or <code>data_type = "&lt;U"</code>.</li>
+<li>The <code>order</code> argument in <code><a href="../reference/write_zarr_array.html">write_zarr_array()</a></code> and <code><a href="../reference/create_empty_zarr_array.html">create_empty_zarr_array()</a></code> is now deprecated (as in Zarr v3 specification). Zarr v2 files in both F and C order can still be read.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="minor-improvements-2-3">Minor improvements<a class="anchor" aria-label="anchor" href="#minor-improvements-2-3"></a></h3>
@@ -62,6 +63,7 @@
 <h3 id="bug-fixes-2-3">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-2-3"></a></h3>
 <ul><li>
 <code><a href="../reference/update_zarr_array.html">update_zarr_array()</a></code> correctly removes existing chunks when the update process would make them full of fill values. Thanks to a patch from Chen-Yang Su.</li>
+<li>Complex <code>configuration</code> for <code>transpose</code> codec are not correct.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="build-changes-2-3">Build changes<a class="anchor" aria-label="anchor" href="#build-changes-2-3"></a></h3>
