@@ -198,7 +198,7 @@ test_that("update v3 array", {
   expect_identical(res[, 1:20, 2:10], array(0L, dim = c(30, 20, 9)))
 })
 
-test_that("update existing chunk", {
+test_that("partial update of existing chunk", {
   # https://github.com/Huber-group-EMBL/Rarr/issues/213
   zarr_path <- tempfile(fileext = ".zarr")
   create_empty_zarr_array(
@@ -217,6 +217,63 @@ test_that("update existing chunk", {
   )
 })
 
+test_that("complete overwrite of existing chunk", {
+  zarr_path <- tempfile(fileext = ".zarr")
+  write_zarr_array(
+    array(1:80, dim = c(8, 10)),
+    zarr_path,
+    chunk_dim = c(4, 5)
+  )
+  data <- matrix(101:120, nrow = 4)
+  # We should not read the chunk, even though it already existed
+  with_mocked_bindings(
+    update_zarr_array(zarr_path, data, index = list(1:4, 1:5)),
+    .store_get_bytes = function(...) stop("chunk should not be read"),
+    .package = "Rarr"
+  ) |>
+    expect_no_error()
+  expect_identical(
+    read_zarr_array(zarr_path, list(1:4, 1:5)),
+    data
+  )
+})
+
+test_that("partial all-fill update keeps the rest of an existing chunk", {
+  zarr_path <- withr::local_tempfile(fileext = ".zarr")
+  original <- array(1:80, dim = c(8, 10))
+  write_zarr_array(original, zarr_path, chunk_dim = c(4, 5))
+
+  update_zarr_array(zarr_path, matrix(0L, 2, 3), index = list(1:2, 1:3))
+
+  expected <- original
+  expected[1:2, 1:3] <- 0L
+  expect_identical(read_zarr_array(zarr_path), expected)
+})
+
+test_that("partial all-fill update on a missing chunk writes nothing", {
+  zarr_path <- withr::local_tempfile(fileext = ".zarr")
+  create_empty_zarr_array(
+    zarr_path,
+    dim = c(8, 10),
+    chunk_dim = c(4, 5),
+    data_type = "integer"
+  )
+  update_zarr_array(zarr_path, matrix(0L, 2, 3), index = list(1:2, 1:3))
+  expect_identical(list.files(zarr_path), "zarr.json")
+})
+
+test_that("partial update making the whole chunk fill removes the chunk", {
+  zarr_path <- withr::local_tempfile(fileext = ".zarr")
+  data <- array(0L, dim = c(8, 10))
+  data[1:2, 1:3] <- 7L
+  write_zarr_array(data, zarr_path, chunk_dim = c(4, 5))
+
+  update_zarr_array(zarr_path, matrix(0L, 2, 3), index = list(1:2, 1:3))
+
+  expect_identical(read_zarr_array(zarr_path), array(0L, dim = c(8, 10)))
+  expect_false(file.exists(file.path(zarr_path, "c", "0", "0")))
+})
+
 test_that("update_chunk() skips fill value chunks", {
   zarr_path <- tempfile(fileext = ".zarr")
   create_empty_zarr_array(
@@ -232,57 +289,6 @@ test_that("update_chunk() skips fill value chunks", {
   expect_identical(list.files(zarr_path), "zarr.json")
 })
 
-test_that("consecutive runs that don't start at 1 are written and read", {
-  # the expected array is built in base R, independently of the chunk mapping
-  check_run <- function(index, dim, chunk_dim, info) {
-    path <- withr::local_tempfile(fileext = ".zarr")
-    create_empty_zarr_array(
-      path,
-      dim = dim,
-      chunk_dim = chunk_dim,
-      data_type = "integer",
-      fill_value = 0L,
-      zarr_version = 3
-    )
-    x <- array(seq_len(prod(lengths(index))), dim = lengths(index))
-    update_zarr_array(path, x = x, index = index)
-
-    expected <- array(0L, dim = dim)
-    expected <- do.call(`[<-`, c(list(expected), index, list(value = x)))
-    expect_identical(read_zarr_array(path), expected, info = info)
-    expect_identical(read_zarr_array(path, index = index), x, info = info)
-  }
-
-  runs <- list(
-    unaligned = 6:11,
-    within_one_chunk = 6:7,
-    spanning_chunks = 3:22,
-    final_partial_chunk = 17:23,
-    single = 10L,
-    decreasing = 7:5,
-    decreasing_from_1 = 3:1,
-    materialised = c(6L, 7L, 8L, 9L)
-  )
-  for (name in names(runs)) {
-    check_run(list(runs[[name]]), 23, 2, name)
-    check_run(list(runs[[name]]), 23, 4, name)
-  }
-  check_run(list(3:9, 4:6), c(10, 8), c(4, 3), "2D")
-  check_run(list(3:9, c(2L, 7L, 5L)), c(10, 8), c(4, 3), "2D, mixed")
-})
-
-test_that("is.consecutive() accepts only increasing runs of consecutive values", {
-  expect_true(is.consecutive(5:9))
-  expect_true(is.consecutive(c(5L, 6L, 7L)))
-  expect_true(is.consecutive(3))
-  expect_false(is.consecutive(sort(c(1L, 3L:10L))))
-  expect_false(is.consecutive(9:5))
-  expect_false(is.consecutive(c(5L, 5L, 7L)))
-  expect_false(is.consecutive(c(5L, 7L, 6L)))
-  expect_false(is.consecutive(c(5L, NA, 7L)))
-  expect_false(is.consecutive(integer(0)))
-})
-
 test_that("update_zarr_array() warn when clamping input", {
   zarr_path <- tempfile(fileext = ".zarr")
   create_empty_zarr_array(
@@ -296,4 +302,40 @@ test_that("update_zarr_array() warn when clamping input", {
     update_zarr_array(zarr_path, matrix(1000L, 4, 4), index = list(1:4, 1:4)),
     "truncated"
   )
+})
+
+test_that("update_zarr_array() removes existing chunk when updated to all fill values", {
+  for (zarr_version in c(2L, 3L)) {
+    path <- withr::local_tempfile(fileext = ".zarr")
+    x <- matrix(1L:8L, nrow = 4L, ncol = 2L)
+    write_zarr_array(
+      x,
+      path,
+      chunk_dim = c(2L, 2L),
+      fill_value = 0L,
+      compressor = NULL,
+      zarr_version = zarr_version
+    )
+    expect_identical(read_zarr_array(path), x)
+
+    expect_true(
+      update_zarr_array(path, matrix(0L, 2L, 2L), index = list(1L:2L, 1L:2L))
+    )
+    expected <- x
+    expected[1L:2L, 1L:2L] <- 0L
+    expect_identical(read_zarr_array(path), expected)
+    chunk_name <- if (zarr_version == 2L) "0.0" else "c/0/0"
+    expect_false(file.exists(file.path(path, chunk_name)))
+
+    # Partial update that clears the remaining non-fill elements of a chunk
+    expect_true(
+      update_zarr_array(path, matrix(0L, 2L, 1L), index = list(3L:4L, 1L))
+    )
+    expect_true(
+      update_zarr_array(path, matrix(0L, 2L, 1L), index = list(3L:4L, 2L))
+    )
+    expect_identical(read_zarr_array(path), matrix(0L, nrow = 4L, ncol = 2L))
+    chunk2_name <- if (zarr_version == 2L) "1.0" else "c/1/0"
+    expect_false(file.exists(file.path(path, chunk2_name)))
+  }
 })

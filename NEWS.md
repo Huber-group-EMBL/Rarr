@@ -1,5 +1,22 @@
 # Rarr 2.3
 
+## New features
+
+* `write_zarr_array()` now accept non-base array-like data, such as 
+  `DelayedArray`s.
+* The legacy Zarr v2 `delta` codec can now be used when reading Zarr arrays.
+  This was prompted by its use in Atera data and is now restricted to a subset
+  of all possible cases. Support may be extended on a needs basis.
+
+## Breaking changes
+
+* The new default for writing character arrays is VLen-UTF8. Fixed-length 
+  strings can still be written by explicitly specifying `data_type = "|S"` or
+  `data_type = "<U"`.
+* The `order` argument in `write_zarr_array()` and `create_empty_zarr_array()`
+  is now deprecated (as in Zarr v3 specification). Zarr v2 files in both F and
+  C order can still be read.
+
 ## Minor improvements
 
 * Working with integerish doubles (e.g., `1.0`, `103.0`, etc.) indices is now
@@ -9,6 +26,16 @@
   (~2.5x faster on an array with 100,000 chunks).
 * Reading sharded arrays is now slightly faster, following a report from
   Robrecht Cannoodt.
+* Specifying the `nchar` argument in `create_empty_zarr_array()` or 
+  `write_zarr_array()` for any `data_type` that doesn't use it (i.e., all data
+  types excepted `"|S"` and `"<U"`) now gives a warning.
+
+## Bug fixes
+
+* `update_zarr_array()` correctly removes existing chunks when the update 
+  process would make them full of fill values. Thanks to a patch from
+  Chen-Yang Su.
+* Complex `configuration` for `transpose` codec are not correct.
 
 ## Build changes
 

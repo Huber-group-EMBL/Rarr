@@ -28,11 +28,7 @@
     "<f8",
     "|S",
     "<U",
-    "|b1",
-    # FIXME: once anndataR (and others??) have been migrated to using string,
-    # remove the option to write |O directly.
-    # At least until #111 is implemented.
-    "|O"
+    "|b1"
   )
   backward_compatible_v3_types <- c(
     "int8",
@@ -54,7 +50,7 @@
       data_type,
       "integer" = "<i4",
       "double" = "<f8",
-      "character" = "|S",
+      "character" = "string",
       "logical" = "|b1"
     )
   } else if (data_type %in% backward_compatible_v3_types) {
@@ -107,7 +103,8 @@
     if (is.null(nchar) || nchar < 1L) {
       stop(
         "The 'nchar' argument must be provided when working with ",
-        "character data types and be a positive integer"
+        "fixed-length character data types (|S or <U)",
+        "and be a positive integer"
       )
     }
     if (nchar(fill_value, allowNA = TRUE) > nchar) {
@@ -118,6 +115,12 @@
       )
     }
     data_type <- paste0(data_type, as.integer(nchar))
+  } else if (!is.null(nchar)) {
+    warning(
+      "The 'nchar' argument is ignored for non fixed-length character data ",
+      "types (|S or <U)",
+      call. = FALSE
+    )
   }
 
   double_types <- c("<f4", "<f8")
@@ -168,8 +171,8 @@
 #'   Does not have to be provided, in which case the default for the specified
 #'   data type will be used.
 #' @param nchar For `datatype = "character"` this parameter gives the maximum
-#'   length of the stored strings. It is an error not to specify this for a
-#'   character array, but it is ignored for other data types.
+#'   length of the stored strings. Only required for `datatype = "|S"` or
+#'   `datatype = "<U"`. Ignored in all other cases.
 #' @param dimension_separator The character used to to separate the dimensions
 #'   in the names of the chunk files.  Valid options are limited to "." and "/".
 #' @param zarr_version The version of the Zarr specification to use. Currently,
@@ -196,7 +199,7 @@ create_empty_zarr_array <- function(
   dim,
   chunk_dim,
   data_type,
-  order = c("F", "C"),
+  order = NULL,
   compressor = use_zstd(),
   fill_value = NULL,
   nchar = NULL,
@@ -210,7 +213,14 @@ create_empty_zarr_array <- function(
       call. = FALSE
     )
   }
-  order <- match.arg(order)
+  if (!is.null(order)) {
+    warning(
+      "The `order` argument is deprecated ",
+      "and will be removed in a future version of Rarr.",
+      call. = FALSE
+    )
+  }
+  order <- if (zarr_version == 2L) "F" else "C"
 
   dt <- .check_datatype(
     data_type = data_type,
@@ -266,9 +276,10 @@ create_empty_zarr_array <- function(
 #' @param zarr_array_path Character vector of length 1 giving the path to the
 #'   new Zarr array.
 #' @param nchar For character arrays this parameter gives the maximum length of
-#'   the stored strings. If this argument is not specified the array provided to
-#'   `x` will be checked and the length of the longest string found will be used
-#'   so no data are truncated. However this may be slow and providing a value to
+#'   the stored strings. If `NULL` (the default), and `data_type` is a
+#'   fixed-length string type (`"|S"` or `"<U"`), the array provided to `x`
+#'   will be checked and the length of the longest string found will be used so
+#'   no data are truncated. However this may be slow and providing a value to
 #'   `nchar` can provide a modest performance improvement.
 #' @inheritParams create_empty_zarr_array
 #'
@@ -297,30 +308,23 @@ write_zarr_array <- function(
   x,
   zarr_array_path,
   chunk_dim,
-  data_type = storage.mode(x),
-  order = c("F", "C"),
+  data_type = type(x),
+  order = NULL,
   compressor = use_zstd(),
   fill_value = NULL,
-  nchar,
+  nchar = NULL,
   dimension_separator = if (zarr_version == 2L) "." else "/",
   zarr_version = 3L
 ) {
-  if (!(is.array(x) && is.atomic(x))) {
+  if (is.null(dim(x))) {
     stop(
-      "`x` must be an atomic array. ",
-      "You can maybe coerce your object with `as.array()`.",
+      "`x` must be an atomic array or any array-like object ",
+      "(i.e., it must have a `dim` attribute).",
       call. = FALSE
     )
   }
 
-  if (data_type == "character" && missing(nchar) && !anyNA(x)) {
-    # VLen-UTF8 is a better way to store strings in general. We avoid it
-    # when there are NAs since we cannot write them, or when the user
-    # specifically requested a fixed length type.
-    data_type <- "string"
-  }
-
-  if (data_type %in% c("character", "|S", "<U") && missing(nchar)) {
+  if (data_type %in% c("|S", "<U") && missing(nchar)) {
     # +1 to add NUL terminator
     # c(0, ) to deal with array full of NAs
     # base::nchar() to avoid collision with var name
@@ -349,9 +353,7 @@ write_zarr_array <- function(
   # Related to https://github.com/Huber-group-EMBL/Rarr/issues/60.
   metadata <- .read_array_metadata(path)
 
-  # FIXME: this is not entirely consistent with `update_zarr_array()` which
-  # errors in case of mismatch. Harmonize?
-  if (storage.mode(x) != .mode_from_datatype(metadata$data_type)) {
+  if (type(x) != .mode_from_datatype(metadata$data_type)) {
     stop(
       "Storage mode of `x` does not match the mode required by `data_type`.\n",
       "Please convert `x` to the appropriate storage mode ",
@@ -405,18 +407,24 @@ write_zarr_array <- function(
   chunk_info <- chunk_positions[[chunk_name]]
   idx_in_array <- chunk_info$positions
   idx_in_chunk <- chunk_info$index_in_chunk
+  full_chunk <- chunk_info$full_chunk
 
-  chunk_in_mem <- .extract_chunk(x, idx_in_array)
+  chunk_in_mem <- extract_array(x, idx_in_array)
 
+  # Now seems like a good time to realize DelayedArray. We do not benefit from
+  # them being Delayed in array-array codecs but it's still probably the
+  # cleanest moment to do it.
+  # We do NOT want to do it inside .is_all_fill because we would be realizing
+  # it twice since it needs to be realized to be written to raw.
+  chunk_in_mem <- as.array(chunk_in_mem)
   if (.is_all_fill(chunk_in_mem, metadata$fill_value)) {
-    ## if the chunk only contains the fill value, we can skip writing it
     return(invisible(TRUE))
   }
 
   # Spec says:
   # "Chunks at the border of an array always have the full chunk size,
   # even when the array only covers parts of it."
-  if (any(dim(chunk_in_mem) != chunk_dim)) {
+  if (!full_chunk) {
     ## create a new "complete" chunk filled with the fill value, then insert
     ## our partial chunk into it
     temp_chunk <- array(metadata$fill_value, dim = chunk_dim)
@@ -481,7 +489,7 @@ update_zarr_array <- function(zarr_array_path, x, index) {
   index <- check_index(index, metadata = metadata)
 
   existing_storage <- .mode_from_datatype(metadata$data_type)
-  new_storage <- storage.mode(x)
+  new_storage <- type(x)
   if (new_storage != existing_storage) {
     stop(
       "New data is not of the same type as the existing array. ",
@@ -566,42 +574,56 @@ update_zarr_array <- function(zarr_array_path, x, index) {
   metadata
   # FIXME: add chunk_size so we can use a vectorized file.info() call
 ) {
-  ## determine which elements of x are being used and where in this specific
-  ## chunk they should be inserted
   chunk_path <- file.path(zarr_array_path, chunk_name)
   chunk_info <- chunk_positions[[chunk_name]]
+  # Optimization: if the entire chunk is going to be overwritten,
+  # we can skip reading it.
+  full_chunk <- chunk_info$full_chunk
   idx_in_x <- chunk_info$positions
   idx_in_chunk <- chunk_info$index_in_chunk
 
-  if (chunk_exists) {
-    raw_chunk <- .store_get_bytes(
-      path = chunk_path,
-      s3_client = NULL,
-      s3_bucket = NULL
-    )
-    orig_chunk <- chunk_in_mem <- read_chunk(
-      chunk_bytes = raw_chunk,
-      chunk_dim = chunk_dim,
-      decoders = metadata$configured_decoders,
-      datatype = metadata$datatype,
-      fill_value = metadata$fill_value
-    )
+  if (full_chunk) {
+    # We may want, but cannot take the standard write path, even though we
+    # don't attempt reading, because we still may need to remove the existing
+    # chunk file if it becomes all fill values
+    chunk_in_mem <- extract_array(x, idx_in_x)
   } else {
-    chunk_in_mem <- array(
-      metadata$fill_value,
-      dim = chunk_dim
-    )
+    if (chunk_exists) {
+      raw_chunk <- .store_get_bytes(
+        path = chunk_path,
+        s3_client = NULL,
+        s3_bucket = NULL
+      )
+      orig_chunk <- chunk_in_mem <- read_chunk(
+        chunk_bytes = raw_chunk,
+        chunk_dim = chunk_dim,
+        decoders = metadata$configured_decoders,
+        datatype = metadata$datatype,
+        fill_value = metadata$fill_value,
+        order = metadata$order %||% "C"
+      )
+    } else {
+      chunk_in_mem <- array(
+        metadata$fill_value,
+        dim = chunk_dim
+      )
+    }
+
+    ## extract the new values from x and insert them into the chunk
+    rlang::inject(chunk_in_mem[!!!idx_in_chunk] <- x[!!!idx_in_x]) # nolint: implicit_assignment_linter.
+
+    ## if the chunk didn't change, we can skip writing it
+    if (chunk_exists && identical(orig_chunk, chunk_in_mem)) {
+      return(invisible(TRUE))
+    }
   }
 
-  ## extract the new values from x and insert them into the chunk
-  rlang::inject(chunk_in_mem[!!!idx_in_chunk] <- x[!!!idx_in_x]) # nolint: implicit_assignment_linter.
-
-  ## if the chunk didn't change, we can skip writing it
-  if (chunk_exists && identical(orig_chunk, chunk_in_mem)) {
-    return(invisible(TRUE))
-  }
   ## if the chunk only contains the fill value, we can skip writing it
+  ## (and remove any existing chunk file so stale values are not read back)
   if (.is_all_fill(chunk_in_mem, metadata$fill_value)) {
+    if (chunk_exists) {
+      unlink(chunk_path)
+    }
     return(invisible(TRUE))
   }
   ## re-compress updated chunk and write back to disk
@@ -632,13 +654,22 @@ update_zarr_array <- function(zarr_array_path, x, index) {
   for (codec in metadata$configured_encoders[["array_array"]]) {
     input_chunk <- codec(input_chunk)
   }
-  # Array to bytes codecs
-  for (codec in metadata$configured_encoders[["array_bytes"]]) {
-    raw_chunk <- codec(
-      input = as.vector(input_chunk),
-      datatype = metadata$datatype
+
+  order <- metadata$order %||% "C"
+  if (order == "C") {
+    # No need to restore dimensions are we'll flatten it just after.
+    input_chunk <- codec_transpose_encode(
+      input_chunk,
+      indices = rev(seq_along(dim(input_chunk)))
     )
   }
+
+  # Array to bytes codec. No loop because only one can exist.
+  raw_chunk <- metadata$configured_encoders[["array_bytes"]][[1L]](
+    input = as.vector(input_chunk),
+    datatype = metadata$datatype
+  )
+
   # Bytes to bytes codecs
   for (codec in metadata$configured_encoders[["bytes_bytes"]]) {
     raw_chunk <- codec(bytes = raw_chunk)

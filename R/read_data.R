@@ -124,16 +124,11 @@ read_data <- function(
 
   chunk_sizes <- .store_get_size(zarr_array_path, existing_chunks, s3_client)
 
-  if (
-    length(chunk_names) == 1L &&
-      chunk_exists &&
-      identical(chunk_dim, lengths(index))
-  ) {
-    # If the chunk shape is the same as the requested shape, we can just return the
-    # single chunk that was read.
+  if (length(chunk_names) == 1L && chunk_exists) {
+    # If a single chunk is requested, we can directly return it.
     # This saves us from having to allocate a new array and copy the chunk into it.
     # This is a common scenario in anndata.
-    return(.extract_elements(
+    return(.read_single_chunk(
       chunk_name = existing_chunks[1L],
       current_chunk_path = chunk_paths[1L],
       metadata = metadata,
@@ -142,11 +137,15 @@ read_data <- function(
       s3_bucket = bucket,
       chunk_positions = chunk_positions,
       chunk_size = chunk_sizes[1L]
-    )[[1L]])
+    ))
   }
 
   ## predefine our array to be populated from the read chunks
   output <- array(metadata$fill_value, dim = lengths(index))
+
+  if (length(existing_chunks) == 0L) {
+    return(output)
+  }
 
   is_structured <- is.list(metadata$data_type) &&
     metadata$data_type$name %in% c("struct", "structured")
@@ -203,6 +202,12 @@ read_data <- function(
   return(output)
 }
 
+# Single chunk covering the whole request: no need to allocate and fill an
+# output array. Separate function so tests can mock it to detect the shortcut.
+.read_single_chunk <- function(...) {
+  .extract_elements(...)[[1L]]
+}
+
 .extract_elements <- function(
   chunk_name,
   current_chunk_path,
@@ -222,10 +227,6 @@ read_data <- function(
 
   # When we get here, we know the chunk exists, so we can read it without worrying about
   # handling missing.
-  if (nzchar(Sys.getenv("RARR_DEBUG"))) {
-    message(current_chunk_path)
-  }
-
   raw_chunk <- .store_get_bytes(
     path = current_chunk_path,
     s3_client = s3_client,
@@ -240,13 +241,14 @@ read_data <- function(
     decoders = metadata$configured_decoders,
     datatype = metadata$datatype,
     fill_value = metadata$fill_value,
-    index_in_chunk = index_in_chunk
+    index_in_chunk = index_in_chunk,
+    order = metadata$order %||% "C" # order is absent from v3 metadata
   )
 
   # Extract the required elements from the chunk if not a full read.
   # If a full read, we save an extra copy of the chunk by not subsetting it.
   if (!full_chunk) {
-    chunk <- .extract_chunk(chunk, index_in_chunk)
+    chunk <- extract_array(chunk, index_in_chunk)
   }
   return(list(chunk, index_in_result))
 }
@@ -268,7 +270,8 @@ read_chunk <- function(
   decoders,
   datatype,
   fill_value,
-  index_in_chunk = NULL
+  index_in_chunk = NULL,
+  order
 ) {
   # Array -> Array codecs (e.g. transpose) may reorder elements, so the index
   # no longer matches the layout of the decoded bytes.
@@ -284,16 +287,16 @@ read_chunk <- function(
     )
   }
 
-  # Bytes -> Array codecs
-  for (codec in decoders[["array_bytes"]]) {
-    converted_chunk <- codec(
-      input = chunk_bytes,
-      outer_chunk_dim = chunk_dim,
-      datatype = datatype,
-      fill_value = fill_value,
-      index_in_chunk = index_in_chunk
-    )
-  }
+  # Bytes -> Array codec. No loop because only one can exist.
+  converted_chunk <- decoders[["array_bytes"]][[1L]](
+    input = chunk_bytes,
+    outer_chunk_dim = chunk_dim,
+    datatype = datatype,
+    fill_value = fill_value,
+    index_in_chunk = index_in_chunk,
+    order = order
+  )
+
   # Array -> Array codecs
   for (codec in decoders[["array_array"]]) {
     converted_chunk <- codec(converted_chunk)

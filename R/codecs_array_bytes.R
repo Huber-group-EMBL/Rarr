@@ -4,24 +4,26 @@ codec_bytes_decode <- function(
   outer_chunk_dim,
   datatype,
   endian,
+  order,
   ...
 ) {
   if (length(datatype$base_type) == 1L && datatype$base_type == "bfloat") {
-    return(.Call(
+    return(aperm(.Call(
       "type_convert_bfloat",
       input,
       datatype$nbytes,
-      outer_chunk_dim,
+      rev(outer_chunk_dim),
       endian,
       PACKAGE = "Rarr"
-    ))
+    )))
   }
   convert_bytes_to_array(
     input,
     datatype$base_type,
     outer_chunk_dim,
     datatype$nbytes,
-    endian
+    endian = endian,
+    order = order
   )
 }
 
@@ -47,6 +49,10 @@ codec_bytes_encode <- function(input, datatype, endian) {
       )
     )
   } else {
+    if (datatype$nbytes == 1L && datatype$base_type %in% c("uint", "bool")) {
+      # Fastest option when applicable
+      return(as.raw(input))
+    }
     if (is.na(endian)) {
       endian <- "little"
     }
@@ -65,27 +71,35 @@ codec_bytes_encode <- function(input, datatype, endian) {
   input,
   outer_chunk_dim,
   index_in_chunk = NULL,
+  order,
   ...
 ) {
+  if (order == "C") {
+    outer_chunk_dim <- rev(outer_chunk_dim)
+  }
   # Strings after the last required element (in column-major order) are
   # discarded later in the reading pipeline, so there is no need to decode
   # them.
   n_needed <- NULL
-  if (
-    !is.null(index_in_chunk) &&
-      !identical(index_in_chunk, lapply(outer_chunk_dim, seq_len))
-  ) {
-    last <- vapply(index_in_chunk, max, integer(1L))
-    strides <- cumprod(c(1L, outer_chunk_dim[-length(outer_chunk_dim)]))
-    n_needed <- sum((last - 1L) * strides) + 1L
-  }
-  .Call(
+  # if (
+  #   !is.null(index_in_chunk) &&
+  #     !identical(index_in_chunk, lapply(outer_chunk_dim, seq_len))
+  # ) {
+  #   last <- vapply(index_in_chunk, max, integer(1L))
+  #   strides <- cumprod(c(1L, outer_chunk_dim[-length(outer_chunk_dim)]))
+  #   n_needed <- sum((last - 1L) * strides) + 1L
+  # }
+  res <- .Call(
     "codec_vlen_utf8_decode_c",
     input,
     outer_chunk_dim,
     n_needed,
     PACKAGE = "Rarr"
   )
+  if (order == "C") {
+    res <- aperm(res)
+  }
+  return(res)
 }
 
 codec_sharding_indexed_decode <- function(
@@ -99,7 +113,8 @@ codec_sharding_indexed_decode <- function(
   config <- list(...)
   chunk_dim <- unlist(config$chunk_shape)
   nb_dims <- length(outer_chunk_dim)
-  index_shape <- c(2L, outer_chunk_dim / chunk_dim)
+  n_chunks_per_dim <- outer_chunk_dim / chunk_dim
+  index_shape <- c(n_chunks_per_dim, 2L)
   index_length <- prod(index_shape)
   index_nbytes <- index_length * 8L
   names(config$index_codecs) <- vapply(
@@ -107,13 +122,14 @@ codec_sharding_indexed_decode <- function(
     function(x) x$name,
     character(1L)
   )
-  if ("crc32c" %in% names(config$index_codecs)) {
-    index_nbytes <- index_nbytes + 4L
-  }
 
   index_location <- config$index_location %||% "end"
   if (index_location == "end") {
-    index_raw <- input[seq.int(to = length(input), length.out = index_nbytes)]
+    end <- length(input)
+    if ("crc32c" %in% names(config$index_codecs)) {
+      end <- end - 4L
+    }
+    index_raw <- input[seq.int(to = end, length.out = index_nbytes)]
   } else {
     index_raw <- input[seq_len(index_nbytes)]
   }
@@ -123,16 +139,24 @@ codec_sharding_indexed_decode <- function(
   # Equality comparison (to find empty chunks) then doesn't work properly.
   # We convert empty chunks from -1 to NA to handle them correctly first, and
   # **then** convert to uint64.
-  # FIXME: eventually handle this through read_chunk()
+  # FIXME: eventually handle this through read_chunk(), with a recast codec and
+  # a scalar map from -1 to NA.
+  # FIXME: this fails if extra index codecs are used.
   index <- convert_bytes_to_array(
     index_raw,
     "int",
     index_shape,
     8L,
-    endian = config$index_codecs$bytes$configuration[["endian"]]
+    endian = config$index_codecs$bytes$configuration[["endian"]],
+    order = "C"
   )
   index[index == -1L] <- NA
-  index <- int64_to_uint64(index)
+  index <- .restrict_range(
+    index,
+    data_type = "uint64",
+    out_of_range = "wrap",
+    warn = FALSE
+  )
   if (any(index > 2L^53L, na.rm = TRUE)) {
     stop(
       "Some index values exceed 2^53 ",
@@ -141,10 +165,6 @@ codec_sharding_indexed_decode <- function(
       call. = FALSE
     )
   }
-  index <- codec_transpose_decode(
-    index,
-    c(1L, seq.int(from = nb_dims + 1L, to = 2L))
-  )
 
   # Inner chunks that don't overlap `index_in_chunk` are discarded by the
   # caller, so skip reading and decoding them. They stay as `fill_value`.
@@ -154,7 +174,7 @@ codec_sharding_indexed_decode <- function(
       !identical(index_in_chunk, lapply(outer_chunk_dim, seq_len))
   ) {
     needed <- lapply(seq_len(nb_dims), function(d) {
-      flag <- logical(index_shape[[d + 1L]])
+      flag <- logical(n_chunks_per_dim[[d]])
       flag[(index_in_chunk[[d]] - 1L) %/% chunk_dim[[d]] + 1L] <- TRUE
       flag
     })
@@ -166,8 +186,7 @@ codec_sharding_indexed_decode <- function(
   shard <- array(fill_value, dim = outer_chunk_dim)
 
   index_in_chunk <- lapply(chunk_dim, seq_len)
-  n_chunks <- dim(index)[-1L]
-  index <- matrix(index, nrow = 2L)
+  index <- matrix(index, nrow = 2L, byrow = TRUE)
   non_empty <- !is.na(index[2L, ])
   to_read <- which(non_empty & needed)
   for (i in to_read) {
@@ -182,9 +201,10 @@ codec_sharding_indexed_decode <- function(
       chunk_dim = chunk_dim,
       decoders = config$configured_inner_codecs,
       datatype = datatype,
-      fill_value = fill_value
+      fill_value = fill_value,
+      order = "C"
     )
-    coord <- arrayInd(i, n_chunks)
+    coord <- arrayInd(i, n_chunks_per_dim)
     starts <- (coord - 1L) * chunk_dim + 1L
     index_in_result <- lapply(seq_len(nb_dims), function(d) {
       seq.int(starts[[d]], length.out = length(index_in_chunk[[d]]))

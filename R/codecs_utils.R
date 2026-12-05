@@ -25,7 +25,7 @@
       "), but found ",
       length(array_bytes_codecs),
       " in the array metadata: ",
-      toString(codecs_names),
+      toString(array_bytes_codecs),
       call. = FALSE
     )
   }
@@ -53,29 +53,37 @@
   array_array_env <- list()
   array_bytes_env <- list()
 
-  if ("transpose" %in% array_array_codecs) {
-    # R is already F ordered, so we reverse the order in config
-    cfg <- unlist(codecs$transpose$configuration$order) + 1L
-    if (length(cfg) > 1L && !is.consecutive(cfg, direction = "either")) {
-      stop(
-        "This transpose configuration is currently unsupported. ",
-        "Please open an issue requesting support at ",
-        "https://github.com/Huber-group-EMBL/Rarr/issues.",
-        call. = FALSE
+  for (candidate_codec in array_array_codecs) {
+    cfg <- codecs[[candidate_codec]]$configuration
+    if (candidate_codec == "delta") {
+      dt <- parse_npy_datatype(cfg$dtype)
+      if (dt$base_type %notin% c("int", "uint")) {
+        stop(
+          "Delta codec only supports integer types.\n",
+          "If you need support for other types, please open an issue at ",
+          "https://github.com/Huber-group-EMBL/Rarr/issues.",
+          call. = FALSE
+        )
+      }
+      data_type <- .convert_dtype_version(
+        dt$base_type,
+        dt$nbytes,
+        dt$endian,
+        2L,
+        3L
+      )
+      array_array_env[["delta"]] <- switch(
+        operation,
+        "encode" = Partial(codec_delta_encode, data_type = data_type),
+        "decode" = Partial(codec_delta_decode, data_type = data_type)
       )
     }
-    if ("sharding_indexed" %notin% array_bytes_codecs) {
-      # For sharding_indexed, the bytes->array function already transposes the
-      # array, so we don't need to reverse the order here.
-      # FIXME: I'm probably overcomplicating this. A better process within the
-      # sharding codec would avoid the special case here.
-      cfg <- rev(cfg)
-    }
-    if (is.unsorted(cfg)) {
+    if (candidate_codec == "transpose") {
+      order <- unlist(cfg$order) + 1L
       array_array_env[["transpose"]] <- switch(
         operation,
-        "encode" = Partial(codec_transpose_encode, indices = cfg),
-        "decode" = Partial(codec_transpose_decode, indices = cfg)
+        "encode" = Partial(codec_transpose_encode, indices = order + 1L),
+        "decode" = Partial(codec_transpose_decode, indices = order + 1L)
       )
     }
   }
@@ -89,22 +97,6 @@
         function(x) x$name,
         FUN.VALUE = character(1L)
       ))
-    # Inner chunks are C-ordered like any other chunk, so inject the same default
-    # transpose codec that is added for unsharded arrays.
-    if (is.null(inner_codecs[["transpose"]])) {
-      inner_codecs <- c(
-        list(
-          transpose = list(
-            name = "transpose",
-            # Better than seq_along() - 1L for ALTREP representation
-            configuration = list(
-              order = seq.int(0L, length(cfg$chunk_shape) - 1L)
-            )
-          )
-        ),
-        inner_codecs
-      )
-    }
     configured_inner_codecs <- .configure_codecs(
       inner_codecs,
       operation = operation

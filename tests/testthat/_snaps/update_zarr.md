@@ -1,4 +1,4 @@
-# update existing chunk
+# partial update of existing chunk
 
     Code
       read_zarr_array(zarr_path)
