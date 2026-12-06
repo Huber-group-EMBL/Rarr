@@ -83,6 +83,49 @@ test_that("codec: crc32c", {
   )
 })
 
+test_that("codec: reshape", {
+  # Test cases from https://github.com/clbarnes/zarr-python-reshape
+  a <- seq_len(100 * 50 * 64 * 3)
+  dim(a) <- c(100, 50, 64, 3)
+
+  # Merge first two dimensions
+  cfg <- list(list(0, 1), list(2), 3)
+  expect_no_error(
+    codec_reshape_validate(cfg)
+  )
+  expect_identical(
+    codec_reshape_decode(a, cfg),
+    array(a, dim = c(5000, 64, 3))
+  )
+  # Fixed first two, infer third
+  cfg <- list(10, 10, -1)
+  expect_no_error(
+    codec_reshape_validate(cfg)
+  )
+  expect_identical(
+    codec_reshape_decode(a, cfg),
+    array(a, dim = c(10, 10, 9600))
+  )
+  # Identity reshape
+  cfg <- list(list(0), list(1), list(2), list(3))
+  expect_no_error(
+    codec_reshape_validate(cfg)
+  )
+  expect_identical(
+    codec_reshape_decode(a, cfg),
+    a
+  )
+  # Flatten all dimensions
+  cfg <- list(-1)
+  expect_no_error(
+    codec_reshape_validate(cfg)
+  )
+  expect_identical(
+    codec_reshape_decode(a, cfg),
+    as.array(as.vector(a))
+  )
+})
+
 test_that("unsupported codec", {
   invalid_codec <- withr::local_tempfile(fileext = ".zarr")
   dir.create(invalid_codec)
