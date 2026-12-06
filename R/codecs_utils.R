@@ -57,6 +57,12 @@
       call. = FALSE
     )
   }
+  if ("reshape" %in% array_array_codecs) {
+    candidate_codec <- "reshape"
+    cfg <- codecs[[candidate_codec]]$configuration %||% NA_character_
+    func_name <- paste("codec", candidate_codec, "validate", sep = "_")
+    do.call(func_name, cfg)
+  }
 
   bytes_bytes_env <- list()
   array_array_env <- list()
