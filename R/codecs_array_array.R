@@ -63,6 +63,30 @@ codec_delta_decode <- function(array, data_type) {
   return(res)
 }
 
+codec_reshape_validate <- function(shape) {
+  warning(
+    "Support for this codec is experimental, ",
+    "and it hasn't been thoroughly validated against other implementations.",
+    "\nPlease open an issue at ",
+    "https://github.com/Huber-group-EMBL/Rarr/issues",
+    " if you encounter any problems.",
+    call. = FALSE
+  )
+  list_element <- vapply(shape, is.list, logical(1L))
+  if (sum(unlist(shape[!list_element]) == -1L) > 1L) {
+    stop(
+      "-1 can appear at most once in reshape configuration",
+      call. = FALSE
+    )
+  }
+  if (is.unsorted(unlist(shape[list_element]))) {
+    stop(
+      "Reshape configuration must be sorted in ascending order",
+      call. = FALSE
+    )
+  }
+}
+
 codec_reshape_encode <- function(array, shape) {
   stop(
     "The reshape codec is not yet implemented for encoding.\n",
@@ -74,18 +98,25 @@ codec_reshape_encode <- function(array, shape) {
 }
 
 codec_reshape_decode <- function(array, shape) {
-  # TODO: validate first
   size <- vector("integer", length(shape))
-  list_element <- vapply(shape, is.list, FUN.VALUE = logical(1))
+  list_element <- vapply(shape, is.list, logical(1L))
   size[!list_element] <- unlist(shape[!list_element])
   size[list_element] <- vapply(
     which(list_element),
     function(x) {
       prod(dim(array)[unlist(shape[[x]]) + 1L])
     },
-    FUN.VALUE = numeric(1)
+    FUN.VALUE = numeric(1L)
   )
-  size[size == -1L] <- prod(dim(array)) / prod(size[size != -1L])
+  if (any(size == -1L)) {
+    size[size == -1L] <- prod(dim(array)) / prod(size[size != -1L])
+  } else if (prod(size) != prod(dim(array))) {
+    # Needs to happen here because of variable size chunks possibility
+    stop(
+      "Reshape configuration does not match the total number of elements in the array",
+      call. = FALSE
+    )
+  }
 
   dim(array) <- size
   return(array)
