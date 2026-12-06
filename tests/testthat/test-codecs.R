@@ -2,12 +2,12 @@ test_that("codec: transpose", {
   x <- array(1:60, dim = c(3, 4, 5))
 
   for (perm in list(
-    c(1L, 2L, 3L),
-    c(3L, 2L, 1L),
-    c(2L, 3L, 1L),
-    c(3L, 1L, 2L),
-    c(1L, 3L, 2L),
-    c(2L, 1L, 3L)
+    c(0L, 1L, 2L),
+    c(2L, 1L, 0L),
+    c(1L, 2L, 0L),
+    c(2L, 0L, 1L),
+    c(0L, 2L, 1L),
+    c(1L, 0L, 2L)
   )) {
     decoded <- codec_transpose_encode(x, perm) |>
       codec_transpose_decode(perm)
@@ -80,6 +80,49 @@ test_that("codec: crc32c", {
   expect_identical(
     codec_crc32c_decode(crc32c),
     x
+  )
+})
+
+test_that("codec: reshape", {
+  # Test cases from https://github.com/clbarnes/zarr-python-reshape
+  a <- withr::with_seed(123, runif(100 * 50 * 64 * 3))
+  dim(a) <- c(100, 50, 64, 3)
+
+  # Merge first two dimensions
+  cfg <- list(list(0, 1), list(2), 3)
+  expect_no_error(
+    codec_reshape_validate(cfg)
+  )
+  expect_shape(
+    codec_reshape_decode(a, cfg),
+    dim = c(5000, 64, 3)
+  )
+  # Fixed first two, infer third
+  cfg <- list(10, 10, -1)
+  expect_no_error(
+    codec_reshape_validate(cfg)
+  )
+  expect_shape(
+    codec_reshape_decode(a, cfg),
+    dim = c(10, 10, 9600)
+  )
+  # Identity reshape
+  cfg <- list(list(0), list(1), list(2), list(3))
+  expect_no_error(
+    codec_reshape_validate(cfg)
+  )
+  expect_shape(
+    codec_reshape_decode(a, cfg),
+    dim = c(100, 50, 64, 3)
+  )
+  # Flatten all dimensions
+  cfg <- list(-1)
+  expect_no_error(
+    codec_reshape_validate(cfg)
+  )
+  expect_shape(
+    codec_reshape_decode(a, cfg),
+    dim = 960000
   )
 })
 

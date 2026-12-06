@@ -101,6 +101,7 @@ Please open an [issue](https://github.com/Huber-group-EMBL/Rarr/issues) if suppo
 | Codec     | Status<br/>(reading / writing) | Notes |
 |-----------|:------------------------------:|-------|
 |`transpose`| &#x2714; / &#x2714;            |       |
+|`reshape`  | &#x2714; / &#x274C;            |       |
 |`delta`    | &#x2714; / &#x274C;            | Legacy v2 numcodec. Writing is not supported since no specification exists for it in v3. |
 
 ### Optional fields or features
