@@ -24,7 +24,7 @@
 
   if (
     is_scalar_type &&
-      data_type %in% c("int8", "int16", "uint8", "uint16", "uint32", "uint64")
+      (startsWith(data_type, "int") || startsWith(data_type, "uint"))
   ) {
     x <- .restrict_range(
       x,
@@ -58,7 +58,7 @@
   return(x)
 }
 
-.guess_int_size <- function(x, data_type) {
+.guess_int_size <- function(x, data_type, zarr_version) {
   if (anyNA(x)) {
     # Lower bitsize types cannot represent NA values.
     return("<i4")
@@ -68,8 +68,19 @@
   max_value <- max(x, na.rm = TRUE)
   min_value <- min(x, na.rm = TRUE)
 
+  # We could enable lower bitsize ints but we gain little since:
+  # - they are encoded as int8 unless packbits is used
+  # - not all implementations may support them
+  # Let's recondider in the future.
+  # We ready, switch lowbits to zarr_version == 3L
+  enable_lowbitsize <- FALSE
+
   if (min_value < 0L) {
-    if (min_value >= -128L && max_value <= 127L) {
+    if (min_value >= -2L && max_value <= 1L && enable_lowbitsize) {
+      return("int2")
+    } else if (min_value >= -8L && max_value <= 7L && enable_lowbitsize) {
+      return("int4")
+    } else if (min_value >= -128L && max_value <= 127L) {
       return("|i1")
     } else if (min_value >= -32768L && max_value <= 32767L) {
       return("<i2")
@@ -77,7 +88,11 @@
       return("<i4")
     }
   }
-  if (max_value <= 255L) {
+  if (max_value <= 3L && enable_lowbitsize) {
+    return("uint2")
+  } else if (max_value <= 15L && enable_lowbitsize) {
+    return("uint4")
+  } else if (max_value <= 255L) {
     return("|u1")
   } else if (max_value <= 65535L) {
     return("<u2")
