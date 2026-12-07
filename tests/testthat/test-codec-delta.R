@@ -16,15 +16,15 @@ test_that("reading delta codec is supported", {
 
 test_that("delta decode wraps around on overflow", {
   expect_identical(
-    codec_delta_decode(array(c(200, 100, 10)), data_type = "uint8"),
+    codec_delta_decode(array(c(200, 100, 10)), dtype = "|u1"),
     array(c(200L, 44L, 54L))
   )
   expect_identical(
-    codec_delta_decode(array(c(100, 100, 100)), data_type = "int8"),
+    codec_delta_decode(array(c(100, 100, 100)), dtype = "|i1"),
     array(c(100L, -56L, 44L))
   )
   expect_identical(
-    codec_delta_decode(array(c(-100, -100, -100)), data_type = "int8"),
+    codec_delta_decode(array(c(-100, -100, -100)), dtype = "|i1"),
     array(c(-100L, 56L, -44L))
   )
 })

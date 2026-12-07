@@ -9,7 +9,19 @@ codec_transpose_decode <- function(array, order = seq_along(dim(array))) {
   aperm(array, base::order(unlist(order) + 1L))
 }
 
-codec_delta_encode <- function(array, data_type) {
+codec_delta_validate <- function(dtype, ...) {
+  dt <- parse_npy_datatype(dtype)
+  if (dt$base_type %notin% c("int", "uint")) {
+    stop(
+      "Delta codec only supports integer types.\n",
+      "If you need support for other types, please open an issue at ",
+      "https://github.com/Huber-group-EMBL/Rarr/issues.",
+      call. = FALSE
+    )
+  }
+}
+
+codec_delta_encode <- function(array, dtype, ...) {
   stop(
     "The delta codec has no specification for encoding in Zarr v3, ",
     "so writing is not supported.",
@@ -17,7 +29,15 @@ codec_delta_encode <- function(array, data_type) {
   )
 }
 
-codec_delta_decode <- function(array, data_type) {
+codec_delta_decode <- function(array, dtype, ...) {
+  dt <- parse_npy_datatype(dtype)
+  data_type <- .convert_dtype_version(
+    dt$base_type,
+    dt$nbytes,
+    dt$endian,
+    2L,
+    3L
+  )
   if (length(dim(array)) > 1L) {
     # FIXME: this requires solving the mess with C/F arrays first
     stop(
