@@ -13,6 +13,21 @@ test_that("read array with numcodecs packbits codec", {
     ) |>
     expect_no_warning() |>
     expect_no_error()
+
+  system.file(
+    "extdata",
+    "zarr_examples",
+    "array-bytes-codecs",
+    "packbits",
+    "bool_numcodecs_packbits.zarr",
+    package = "Rarr"
+  ) |>
+    read_zarr_array() |>
+    expect_identical(
+      array(c(TRUE, FALSE, TRUE, FALSE, FALSE, FALSE, TRUE, FALSE, TRUE, FALSE))
+    ) |>
+    expect_no_warning() |>
+    expect_no_error()
 })
 
 test_that("v3 packbits roundtrip", {
