@@ -71,17 +71,6 @@ head(m)
 #> $a$zarr_format
 #> [1] 2
 #> 
-#> $a$datatype
-#> $a$datatype$base_type
-#> [1] "float"
-#> 
-#> $a$datatype$nbytes
-#> [1] 8
-#> 
-#> $a$datatype$endian
-#> [1] "little"
-#> 
-#> 
 #> $a$data_type
 #> [1] "float64"
 #> 
@@ -149,6 +138,20 @@ head(m)
 #> 
 #> 
 #> 
+#> $a$datatype
+#> $a$datatype$base_type
+#> [1] "float"
+#> 
+#> $a$datatype$nbytes
+#> [1] 8
+#> 
+#> $a$datatype$endian
+#> [1] "little"
+#> 
+#> $a$datatype$nbits
+#> [1] 64
+#> 
+#> 
 #> $a$attributes
 #> named list()
 #> 
@@ -159,17 +162,6 @@ head(m)
 #> 
 #> $b$zarr_format
 #> [1] 2
-#> 
-#> $b$datatype
-#> $b$datatype$base_type
-#> [1] "float"
-#> 
-#> $b$datatype$nbytes
-#> [1] 8
-#> 
-#> $b$datatype$endian
-#> [1] "little"
-#> 
 #> 
 #> $b$data_type
 #> [1] "float64"
@@ -244,6 +236,20 @@ head(m)
 #> 
 #> 
 #> 
+#> $b$datatype
+#> $b$datatype$base_type
+#> [1] "float"
+#> 
+#> $b$datatype$nbytes
+#> [1] 8
+#> 
+#> $b$datatype$endian
+#> [1] "little"
+#> 
+#> $b$datatype$nbits
+#> [1] 64
+#> 
+#> 
 #> $b$attributes
 #> named list()
 #> 
@@ -254,17 +260,6 @@ head(m)
 #> 
 #> $c$zarr_format
 #> [1] 2
-#> 
-#> $c$datatype
-#> $c$datatype$base_type
-#> [1] "float"
-#> 
-#> $c$datatype$nbytes
-#> [1] 8
-#> 
-#> $c$datatype$endian
-#> [1] "little"
-#> 
 #> 
 #> $c$data_type
 #> [1] "float64"
@@ -343,6 +338,20 @@ head(m)
 #> [1] 0
 #> 
 #> 
+#> 
+#> 
+#> $c$datatype
+#> $c$datatype$base_type
+#> [1] "float"
+#> 
+#> $c$datatype$nbytes
+#> [1] 8
+#> 
+#> $c$datatype$endian
+#> [1] "little"
+#> 
+#> $c$datatype$nbits
+#> [1] 64
 #> 
 #> 
 #> $c$attributes
