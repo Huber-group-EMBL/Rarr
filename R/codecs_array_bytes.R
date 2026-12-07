@@ -256,6 +256,7 @@ codec_packbits_decode <- function(
     input <- input[-length(input)]
   }
   n <- prod(outer_chunk_dim)
+  k <- last_bit - first_bit + 1L
 
   # Unpack
   bits <- rawToBits(input)
@@ -263,25 +264,27 @@ codec_packbits_decode <- function(
   # Reverse bit order
   bits <- reverse_bit_order(bits)
 
+  # Unpad
+  length(bits) <- n * k
+
   # Apply first_bit and last_bit selection
   bits <- matrix(
-    bits[seq_len(n * (last_bit - first_bit + 1L))],
-    nrow = last_bit - first_bit + 1L
+    bits,
+    nrow = k
   )
-  full <- matrix(as.raw(0), nrow = datatype$nbytes * 8L, ncol = n)
-  rows <- first_bit + seq_len(last_bit - first_bit + 1L)
-  full[rows, ] <- bits
+  full <- matrix(as.raw(0L), nrow = datatype$nbytes * 8L, ncol = n)
+  full[seq.int(first_bit + 1L, last_bit + 1L), ] <- bits
 
-  # Unpad
+  # Sign extend
   if (datatype$base_type == "int" && last_bit + 1L < datatype$nbytes * 8L) {
     upper <- seq.int(last_bit + 2L, datatype$nbytes * 8L)
     full[upper, ] <- rep(
-      bits[last_bit - first_bit + 1L, ],
+      bits[k, ],
       each = length(upper)
     )
   }
 
-  bytes <- packBits(as.vector(full), "raw")
+  bytes <- packBits(full, "raw")
 
   codec_bytes_decode(
     bytes,
