@@ -242,14 +242,6 @@ codec_packbits_decode <- function(
   last_bit = datatype$nbits - 1L,
   ...
 ) {
-  if (datatype$base_type %notin% c("bool", "int", "uint")) {
-    stop(
-      "The packbits codec currently only supports bool, int and uint types.\n",
-      "If you need support for other types, please open an issue at ",
-      "https://github.com/Huber-group-EMBL/Rarr/issues.",
-      call. = FALSE
-    )
-  }
   if (padding_encoding == "first_byte") {
     input <- input[-1L]
   } else if (padding_encoding == "last_byte") {
@@ -304,14 +296,6 @@ codec_packbits_encode <- function(
   last_bit = datatype$nbits - 1L,
   ...
 ) {
-  if (datatype$base_type %notin% c("bool", "int", "uint")) {
-    stop(
-      "The packbits codec currently only supports bool, int and uint types.\n",
-      "If you need support for other types, please open an issue at ",
-      "https://github.com/Huber-group-EMBL/Rarr/issues.",
-      call. = FALSE
-    )
-  }
   # TODO: consider using intToBits() or numToBits() directly
   bytes <- codec_bytes_encode(input, datatype = datatype, endian = "little")
   bits <- rawToBits(bytes)

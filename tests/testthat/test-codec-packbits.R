@@ -117,4 +117,32 @@ test_that("v3 packbits roundtrip", {
     list(1:5, 1:2)
   )
   expect_identical(read_zarr_array(p), a)
+
+  p <- withr::local_tempfile(fileext = ".zarr")
+  a <- array(as.numeric(1:10), dim = c(5, 2))
+  create_empty_zarr_array(
+    p,
+    dim = dim(a),
+    chunk_dim = c(3, 1),
+    data_type = "float64"
+  )
+  md <- Rarr:::.read_json_file(file.path(p, "zarr.json"))
+  md$codecs <- c(
+    list(
+      list(name = "packbits")
+    ),
+    md$codecs[-1]
+  )
+  jsonlite::write_json(
+    md,
+    file.path(p, "zarr.json"),
+    auto_unbox = TRUE,
+    null = "null"
+  )
+  update_zarr_array(
+    p,
+    a,
+    list(1:5, 1:2)
+  )
+  expect_identical(read_zarr_array(p), a)
 })
