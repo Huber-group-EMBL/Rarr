@@ -13,7 +13,6 @@
   metadata_v3 <- list(
     node_type = "array",
     zarr_format = metadata$zarr_format,
-    datatype = dt,
     data_type = .convert_dtype_version(
       dt$base_type,
       dt$nbytes,
@@ -82,6 +81,11 @@
     }
   }
 
+  metadata_v3$datatype <- modifyList(
+    dt,
+    .parse_datatype_v3(metadata_v3$data_type)
+  )
+
   if (!is.null(metadata$compressor$id)) {
     metadata_v3$codecs[[metadata$compressor$id]] <- list(
       name = metadata$compressor$id,
@@ -101,20 +105,29 @@
 ) {
   if (version_from == 2L && version_to == 3L) {
     if (length(base_type) > 1L) {
+      types <- mapply(
+        .convert_dtype_version,
+        base_type,
+        nbytes,
+        endian,
+        MoreArgs = list(
+          version_from = version_from,
+          version_to = version_to
+        ),
+        SIMPLIFY = FALSE
+      )
       return(
         list(
           name = "struct",
           configuration = list(
             fields = mapply(
-              .convert_dtype_version,
-              base_type,
-              nbytes,
-              endian,
-              MoreArgs = list(
-                version_from = version_from,
-                version_to = version_to
-              ),
-              SIMPLIFY = FALSE
+              function(n, t) {
+                list(name = n, data_type = t)
+              },
+              names(types),
+              types,
+              SIMPLIFY = FALSE,
+              USE.NAMES = FALSE
             )
           )
         )

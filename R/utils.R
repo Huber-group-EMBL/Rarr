@@ -162,7 +162,8 @@ check_index <- function(index, metadata) {
   }
   return(list(
     base_type = entry$base_type,
-    nbytes = entry$nbytes
+    nbytes = entry$nbytes,
+    nbits = entry$nbits
   ))
 }
 
