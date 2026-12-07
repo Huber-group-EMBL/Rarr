@@ -43,7 +43,14 @@
     "float64",
     "bool"
   )
-  new_v3_types <- "string"
+  new_v3_types <- c(
+    "string",
+    "int2",
+    "int4",
+    "uint2",
+    "uint4",
+    NULL
+  )
 
   if (data_type %in% r_base_types) {
     data_type <- switch(
@@ -93,10 +100,15 @@
       "<f8" = 0.0,
       "|S" = "",
       "<U" = "",
-      "|O" = "",
       "|b1" = FALSE,
-      "string" = "",
       NULL
+    ) %||%
+    switch(
+      .mode_from_datatype(data_type),
+      "integer" = 0L,
+      "double" = 0.0,
+      "character" = "",
+      "logical" = FALSE
     )
 
   if (data_type %in% c("|S", "<U", ">U")) {
@@ -332,7 +344,7 @@ write_zarr_array <- function(
       1L
   }
   if (data_type == "integer") {
-    data_type <- .guess_int_size(x, data_type)
+    data_type <- .guess_int_size(x, data_type, zarr_version = zarr_version)
   }
 
   path <- create_empty_zarr_array(

@@ -43,6 +43,10 @@ datatype support.  It will be updated as progress is made.
 | Zarr Data Type | Status<br/>(reading / writing) | Notes |
 |----------------|:------------------------------:|-------|
 |`boolean`       | &#x2714; / &#x2714;            | (via `{grumpy}`) |
+|`int2`          | &#x2714; / &#x2714;            |  |
+|`uint2`         | &#x2714; / &#x2714;            |  |
+|`int4`          | &#x2714; / &#x2714;            |  |
+|`uint4`         | &#x2714; / &#x2714;            |  |
 |`int8`          | &#x2714; / &#x2714;            | (via `{grumpy}`) |
 |`uint8`         | &#x2714; / &#x2714;            | (via `{grumpy}`) |
 |`int16`         | &#x2714; / &#x2714;            | (via `{grumpy}`) |

@@ -18,6 +18,15 @@
     data_type <- "|O"
     filters <- list(list(id = "vlen-utf8"))
   }
+  v3_only_types <- c("int2", "int4", "uint2", "uint4")
+  if (data_type %in% v3_only_types && zarr_version == 2L) {
+    stop(
+      "Data type ",
+      data_type,
+      " is not supported in Zarr v2.",
+      call. = FALSE
+    )
+  }
 
   if (!is.null(compressor$id) && compressor$id == "blosc") {
     nbytes <- parse_npy_datatype(data_type)$nbytes
@@ -56,12 +65,20 @@
     return(invisible(TRUE))
   }
   if (zarr_version == 3L) {
-    metadata_v2$datatype <- parse_npy_datatype(data_type)
+    # FIXME: this is extremely dirty
+    metadata_v2$datatype <- if (data_type %in% v3_only_types) {
+      parse_npy_datatype("<i8")
+    } else {
+      parse_npy_datatype(data_type)
+    }
     metadata_v3 <- .convert_metadata_version(
       metadata_v2,
       version_from = 2L,
       version_to = 3L
     )
+    if (data_type %in% v3_only_types) {
+      metadata_v3$data_type <- data_type
+    }
     if (!is.null(dimension_names)) {
       metadata_v3$dimension_names <- dimension_names
     }
