@@ -57,9 +57,11 @@
       call. = FALSE
     )
   }
-  if ("reshape" %in% array_array_codecs) {
-    candidate_codec <- "reshape"
-    cfg <- codecs[[candidate_codec]]$configuration %||% NA_character_
+
+  ## Validation
+  ## TODO: add this for all codecs.
+  for (candidate_codec in intersect(c("reshape", "packbits"), codecs_names)) {
+    cfg <- codecs[[candidate_codec]]$configuration %||% list()
     func_name <- paste("codec", candidate_codec, "validate", sep = "_")
     do.call(func_name, cfg)
   }
