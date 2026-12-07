@@ -353,6 +353,18 @@ zarr_overview <- function(
     character(1L)
   )
 
+  # Legacy bytes-bytes codec. Now an array-bytes codec in v3.
+  if (!is.null(metadata$codecs[["numcodecs.packbits"]])) {
+    array_bytes_codec <- which(names(metadata$codecs) %in% CODEC_ARRAY_BYTES)
+    metadata$codecs[[array_bytes_codec]] <- list(
+      name = "packbits",
+      configuration = list(
+        padding_encoding = "first_byte"
+      )
+    )
+    names(metadata$codecs)[array_bytes_codec] <- "packbits"
+    metadata$codecs[["numcodecs.packbits"]] <- NULL
+  }
   # Set endian to NA for 1-byte types; replicate across struct fields
   if (!is.null(metadata$codecs[["bytes"]])) {
     endian <- metadata$codecs[["bytes"]]$configuration$endian %||%
