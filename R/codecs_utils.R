@@ -3,7 +3,7 @@
 #' @param codecs A list containing the Zarr v3 codecs
 #' @param operation One of "encode" or "decode"
 #'
-#' @returns An list of 3 lists containing functions:
+#' @returns A list of 3 lists containing functions:
 #' - `bytes_bytes_codecs`: functions to encode/decode raw bytes
 #' - `array_array_codecs`: functions to encode/decode R arrays
 #' - `array_bytes_codecs`: functions to encode/decode between R arrays and raw bytes
@@ -60,7 +60,10 @@
 
   ## Validation
   ## TODO: add this for all codecs.
-  for (candidate_codec in intersect(c("reshape", "packbits"), codecs_names)) {
+  for (candidate_codec in intersect(
+    c("reshape", "packbits", "delta"),
+    codecs_names
+  )) {
     cfg <- codecs[[candidate_codec]]$configuration %||% list()
     func_name <- paste("codec", candidate_codec, "validate", sep = "_")
     do.call(func_name, cfg)
@@ -72,40 +75,16 @@
 
   for (candidate_codec in array_array_codecs) {
     cfg <- codecs[[candidate_codec]]$configuration
-    if (candidate_codec == "delta") {
-      dt <- parse_npy_datatype(cfg$dtype)
-      if (dt$base_type %notin% c("int", "uint")) {
-        stop(
-          "Delta codec only supports integer types.\n",
-          "If you need support for other types, please open an issue at ",
-          "https://github.com/Huber-group-EMBL/Rarr/issues.",
-          call. = FALSE
-        )
-      }
-      data_type <- .convert_dtype_version(
-        dt$base_type,
-        dt$nbytes,
-        dt$endian,
-        2L,
-        3L
-      )
-      array_array_env[["delta"]] <- switch(
-        operation,
-        "encode" = Partial(codec_delta_encode, data_type = data_type),
-        "decode" = Partial(codec_delta_decode, data_type = data_type)
-      )
-    } else {
-      func_name <- paste(
-        "codec",
-        candidate_codec,
-        operation,
-        sep = "_"
-      )
-      array_array_env[[candidate_codec]] <- Partial_with_splicing(
-        func_name,
-        !!!cfg
-      )
-    }
+    func_name <- paste(
+      "codec",
+      candidate_codec,
+      operation,
+      sep = "_"
+    )
+    array_array_env[[candidate_codec]] <- Partial_with_splicing(
+      func_name,
+      !!!cfg
+    )
   }
 
   if ("sharding_indexed" %in% array_bytes_codecs) {
