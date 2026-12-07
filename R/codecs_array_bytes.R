@@ -3,7 +3,7 @@ codec_bytes_decode <- function(
   input,
   outer_chunk_dim,
   datatype,
-  endian,
+  endian = NA,
   order,
   ...
 ) {
@@ -27,7 +27,7 @@ codec_bytes_decode <- function(
   )
 }
 
-codec_bytes_encode <- function(input, datatype, endian) {
+codec_bytes_encode <- function(input, datatype, endian = NA) {
   if (is.character(input)) {
     ## we need to create fixed length strings either via padding or trimming
     if (datatype$base_type == "unicode") {
