@@ -221,7 +221,7 @@ codec_packbits_validate <- function(
   last_bit = NULL
 ) {
   padding_encoding <- match.arg(padding_encoding)
-  if (first_bit < 0L) {
+  if (!is.null(first_bit) && first_bit < 0L) {
     stop("`first_bit` packbits codec option must be >= 0L", call. = FALSE)
   }
   if (!is.null(last_bit) && last_bit < first_bit) {
@@ -247,6 +247,14 @@ codec_packbits_decode <- function(
   } else if (padding_encoding == "last_byte") {
     input <- input[-length(input)]
   }
+
+  # Specification says it can be NULL. Not empty: NULL.
+  # So we need to address this case as well.
+  # Maybe it'd be better to drop NULL elements from config when setting up the
+  # codec? Not sure about the impact.
+  first_bit <- first_bit %||% 0L
+  last_bit <- last_bit %||% (datatype$nbits - 1L)
+
   n <- prod(outer_chunk_dim)
   k <- last_bit - first_bit + 1L
 
@@ -296,6 +304,13 @@ codec_packbits_encode <- function(
   last_bit = datatype$nbits - 1L,
   ...
 ) {
+  # Specification says it can be NULL. Not empty: NULL.
+  # So we need to address this case as well.
+  # Maybe it'd be better to drop NULL elements from config when setting up the
+  # codec? Not sure about the impact.
+  first_bit <- first_bit %||% 0L
+  last_bit <- last_bit %||% (datatype$nbits - 1L)
+
   # TODO: consider using intToBits() or numToBits() directly
   bytes <- codec_bytes_encode(input, datatype = datatype, endian = "little")
   bits <- rawToBits(bytes)
