@@ -261,8 +261,7 @@ codec_packbits_decode <- function(
   bits <- rawToBits(input)
 
   # Reverse bit order
-  bits <- matrix(bits, nrow = 8L)
-  bits <- as.vector(bits[8:1, , drop = FALSE])
+  bits <- reverse_bit_order(bits)
 
   # Apply first_bit and last_bit selection
   bits <- matrix(
@@ -325,7 +324,7 @@ codec_packbits_encode <- function(
   length(bits) <- length(bits) + n_padding
 
   # Reverse bit order
-  bits <- as.vector(matrix(bits, nrow = 8L)[8:1, , drop = FALSE])
+  bits <- reverse_bit_order(bits)
 
   # Pack
   packed <- packBits(bits, "raw")
@@ -336,4 +335,9 @@ codec_packbits_encode <- function(
     "last_byte" = c(packed, as.raw(n_padding)),
     packed
   )
+}
+
+# Convert LSB<->MSB bit order
+reverse_bit_order <- function(bits) {
+  as.vector(matrix(bits, nrow = 8L)[8L:1L, , drop = FALSE])
 }
