@@ -125,7 +125,7 @@
   }
 
   # No loop here since there is always a single array_bytes codec
-  cfg <- codecs[[array_bytes_codecs]]$configuration %||% NA_character_
+  cfg <- codecs[[array_bytes_codecs]]$configuration
   func_name <- paste("codec", array_bytes_codecs, operation, sep = "_")
   array_bytes_env[[array_bytes_codecs]] <- Partial_with_splicing(
     func_name,
