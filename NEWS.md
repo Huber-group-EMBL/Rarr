@@ -11,6 +11,7 @@
   requires installing the `{digest}` package.
 * Reading arrays encoded with `reshape` codec is now supported. Writing with 
   `reshape` codec is not supported yet.
+* Reading and writing arrays with `packbits` is now supported.
 
 ## Breaking changes
 
