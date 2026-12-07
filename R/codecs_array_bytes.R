@@ -312,6 +312,7 @@ codec_packbits_encode <- function(
       call. = FALSE
     )
   }
+  # TODO: consider using intToBits() or numToBits() directly
   bytes <- codec_bytes_encode(input, datatype = datatype, endian = "little")
   bits <- rawToBits(bytes)
 
@@ -341,6 +342,8 @@ codec_packbits_encode <- function(
 }
 
 # Convert LSB<->MSB bit order
+# TODO: consider better options from
+# https://graphics.stanford.edu/~seander/bithacks.html#ReverseByteWith64Bits.
 reverse_bit_order <- function(bits) {
   as.vector(matrix(bits, nrow = 8L)[8L:1L, , drop = FALSE])
 }
