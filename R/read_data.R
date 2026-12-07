@@ -64,16 +64,16 @@ read_zarr_array <- function(zarr_array_path, index, s3_client = NULL) {
     )
   }
 
-  metadata$configured_decoders <- .configure_codecs(
-    metadata$codecs,
-    operation = "decode"
-  )
-
   ## if no index provided we will return everything
   if (missing(index)) {
     index <- vector(mode = "list", length = length(metadata$shape))
   }
   index <- check_index(index = index, metadata = metadata)
+
+  metadata$configured_decoders <- .configure_codecs(
+    metadata$codecs,
+    operation = "decode"
+  )
 
   res <- read_data(zarr_array_path, s3_client, index, metadata)
 
@@ -110,6 +110,20 @@ read_data <- function(
     metadata,
     chunk_dim
   )
+
+  if (
+    "reshape" %in%
+      names(metadata$codecs) &&
+      !all(vapply(chunk_positions, function(c) c$full_chunk, logical(1)))
+  ) {
+    stop(
+      "`reshape` codec is not supported for partial reads.\n",
+      "Please open an issue at ",
+      "https://github.com/Huber-group-EMBL/Rarr/issues",
+      " to request this feature.",
+      call. = FALSE
+    )
+  }
 
   chunk_names <- names(chunk_positions)
 
