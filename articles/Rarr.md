@@ -390,7 +390,7 @@ contents is as expected.
 
 ### Session info
 
-    ## R Under development (unstable) (2026-12-04 r91029)
+    ## R Under development (unstable) (2026-12-05 r91033)
     ## Platform: x86_64-pc-linux-gnu
     ## Running under: Ubuntu 26.04.1 LTS
     ## 
@@ -411,7 +411,7 @@ contents is as expected.
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] progressr_1.1.0  Rarr_2.3.13      BiocStyle_2.42.0
+    ## [1] progressr_1.1.0  Rarr_2.3.14      BiocStyle_2.42.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] Matrix_1.7-6        jsonlite_2.0.0      crayon_1.5.3       

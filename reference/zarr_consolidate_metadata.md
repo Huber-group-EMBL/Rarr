@@ -178,11 +178,11 @@ zarr_consolidate_metadata(zarr_v2, action = "return")
 zarr_consolidate_metadata(zarr_v2, action = "write")
 zarr_overview(zarr_v2)
 #> Type: Group of Arrays
-#> Path: /tmp/Rtmpko8GaA/file2035118ded4e.zarr
+#> Path: /tmp/RtmplyjL6G/file23b510cf8aa1.zarr
 #> Attributes: no
 #> Arrays:
 #> ---
-#>   Path: /tmp/Rtmpko8GaA/file2035118ded4e.zarr/array1
+#>   Path: /tmp/RtmplyjL6G/file23b510cf8aa1.zarr/array1
 #>   Zarr Format: 2
 #>   Shape: 2 x 2
 #>   Chunk Shape: 1 x 2
@@ -192,7 +192,7 @@ zarr_overview(zarr_v2)
 #>   Compressor: zstd
 #>   Attributes: yes
 #> ---
-#>   Path: /tmp/Rtmpko8GaA/file2035118ded4e.zarr/array2
+#>   Path: /tmp/RtmplyjL6G/file23b510cf8aa1.zarr/array2
 #>   Zarr Format: 2
 #>   Shape: 2 x 2
 #>   Chunk Shape: 1 x 2

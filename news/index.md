@@ -13,6 +13,8 @@
 - The `crc32c` codec is now supported for both reading and writing. Its
   use requires installing the
   [digest](https://github.com/eddelbuettel/digest) package.
+- Reading arrays encoded with `reshape` codec is now supported. Writing
+  with `reshape` codec is not supported yet.
 
 ### Breaking changes
 
