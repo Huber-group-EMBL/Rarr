@@ -77,37 +77,75 @@ Scalars can only be written via `update_zarr_array()`. `write_zarr_array()` requ
 
 Please open an [issue](https://github.com/Huber-group-EMBL/Rarr/issues) if support for a required codec is missing.
 
-<!-- FIXME: automate the creation of this list from the code -->
+```{r codec-helpers, include=FALSE}
+# A codec supports an operation if its `codec_<name>_<op>` function exists
+# and is not a stub that only calls stop().
+codec_ns <- asNamespace("Rarr")
+codec_supports <- function(name, op) {
+  f <- get0(
+    paste("codec", name, op, sep = "_"),
+    envir = codec_ns,
+    inherits = FALSE
+  )
+  if (is.null(f)) {
+    return(FALSE)
+  }
+  b <- body(f)
+  if (is.call(b) && identical(b[[1]], as.name("{"))) {
+    b <- b[[2]]
+  }
+  !(is.call(b) && identical(b[[1]], as.name("stop")))
+}
+
+codec_status_table <- function(codecs, notes = character()) {
+  codecs <- unique(sub("^numcodecs\\.", "", codecs))
+  ok <- function(x) ifelse(x, "&#x2714;", "&#x274C;")
+  read <- vapply(codecs, codec_supports, logical(1), op = "decode")
+  write <- vapply(codecs, codec_supports, logical(1), op = "encode")
+  note <- unname(notes[codecs])
+  note[is.na(note)] <- ""
+  data.frame(
+    Codec = paste0("`", codecs, "`"),
+    Status = paste(ok(read), "/", ok(write)),
+    Notes = note,
+    row.names = NULL
+  )
+}
+
+codec_table_md <- function(df) {
+  knitr::kable(
+    df,
+    format = "pipe",
+    align = c("l", "c", "l"),
+    col.names = c("Codec", "Status<br/>(reading / writing)", "Notes")
+  )
+}
+```
 
 #### Bytes-Bytes Codecs
 
-| Library     | Status<br/>(reading / writing) | Notes |
-|-------------|:-------------------:|-------|
-|`zlib`       | &#x2714; / &#x2714; | |
-|`gzip`       | &#x2714; / &#x2714; | |
-|`bzip2`      | &#x2714; / &#x2714; | |
-|`blosc`      | &#x2714; / &#x2714; | |
-|`LZMA `      | &#x2714; / &#x2714; | |
-|`LZ4`        | &#x2714; / &#x2714; | |
-|`Zstd`       | &#x2714; / &#x2714; | |
-|`crc32c`     | &#x2714; / &#x2714; | |
+```{r codecs-bytes-bytes, echo=FALSE, results='asis'}
+codec_table_md(codec_status_table(codec_ns$CODEC_BYTES_BYTES))
+```
 
 #### Array-Bytes Codecs
 
-| Codec     | Status<br/>(reading / writing) | Notes |
-|-----------|:------------------------------:|-------|
-|`bytes `   | &#x2714; / &#x2714;            | (via `{grumpy}`) |
-|`VLen-UTF8`| &#x2714; / &#x2714; *          | Through using the `data_type = "string"` argument in `write_zarr_array()` |
-|`sharding_indexed` | &#x2714; / &#x274C;    |  |
-|`packbits`  | &#x2714; / &#x2714;           |  |
+```{r codecs-array-bytes, echo=FALSE, results='asis'}
+ab_notes <- c(
+  bytes = "(via `{grumpy}`)",
+  "vlen-utf8" = 'Through using the `data_type = "string"` argument in `write_zarr_array()`'
+)
+codec_table_md(codec_status_table(codec_ns$CODEC_ARRAY_BYTES, ab_notes))
+```
 
 #### Array-Array Codecs
 
-| Codec     | Status<br/>(reading / writing) | Notes |
-|-----------|:------------------------------:|-------|
-|`transpose`| &#x2714; / &#x2714;            |       |
-|`reshape`  | &#x2714; / &#x274C;            |       |
-|`delta`    | &#x2714; / &#x274C;            | Legacy v2 numcodec. Writing is not supported since no specification exists for it in v3. |
+```{r codecs-array-array, echo=FALSE, results='asis'}
+aa_notes <- c(
+  delta = "Legacy v2 numcodec. Writing is not supported since no specification exists for it in v3."
+)
+codec_table_md(codec_status_table(codec_ns$CODEC_ARRAY_ARRAY, aa_notes))
+```
 
 ### Optional fields or features
 
