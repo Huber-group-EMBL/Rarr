@@ -161,9 +161,6 @@ read_data <- function(
     return(output)
   }
 
-  is_structured <- is.list(metadata$data_type) &&
-    metadata$data_type$name %in% c("struct", "structured")
-
   if (requireNamespace("progressr", quietly = TRUE)) {
     p <- progressr::progressor(steps = min(length(existing_chunks), 100L))
   } else {
@@ -190,10 +187,8 @@ read_data <- function(
         )
         index_in_result <- chunk_and_idx[[2L]]
         rlang::inject(output[!!!index_in_result] <- chunk_and_idx[[1L]]) # nolint: implicit_assignment_linter.
-        if (is_structured) {
-          # Assigning a list drops the dim attribute so we have to continuously add it again
-          dim(output) <- lengths(index)
-        }
+        # Assigning a list drops the dim attribute so we have to continuously add it again
+        dim(output) <- dim(output) %||% lengths(index)
         # Do not print progress more than 100 times for large number of chunks
         if (
           length(existing_chunks) <= 100L ||
