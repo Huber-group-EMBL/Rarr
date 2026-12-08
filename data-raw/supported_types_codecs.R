@@ -57,19 +57,19 @@ METADATA_V3_FILES <- c(
   "zarr.json"
 )
 
+# The order in this list is **VERY IMPORTANT** because it determines which
+# types are prioritized when determining the smallest fitting integer type
+# in `.guess_int_size()`
 INT_TYPES_RANGE <- list(
-  "int2" = list(
-    min = -2L,
-    max = 1L
-  ),
-  "int4" = list(
-    min = -8L,
-    max = 7L
-  ),
-  "int8" = list(
-    min = as.integer(-2L^(8L - 1L)),
-    max = as.integer(2L^(8L - 1L) - 1L)
-  ),
+  "uint2" = list(min = 0L, max = 3L),
+  "uint4" = list(min = 0L, max = 15L),
+  "uint8" = list(min = 0L, max = as.integer(2L^8L - 1L)),
+  "uint16" = list(min = 0L, max = as.integer(2L^16L - 1L)),
+  "uint32" = list(min = 0L, max = 2L^32L - 1L),
+  "uint64" = list(min = 0L, max = 2L^64L - 1L),
+  "int2" = list(min = -2L, max = 1L),
+  "int4" = list(min = -8L, max = 7L),
+  "int8" = list(min = -128L, max = 127L),
   "int16" = list(
     min = as.integer(-2L^(16L - 1L)),
     max = as.integer(2L^(16L - 1L) - 1L)
@@ -78,15 +78,8 @@ INT_TYPES_RANGE <- list(
     min = -2L^(32L - 1L),
     max = as.integer(2L^(32L - 1L) - 1L)
   ),
-  "int64" = list(min = -2L^(64L - 1L), max = 2L^(64L - 1L) - 1L),
-  "uint2" = list(min = 0L, max = 3L),
-  "uint4" = list(min = 0L, max = 15L),
-  "uint8" = list(min = 0L, max = as.integer(2L^8L - 1L)),
-  "uint16" = list(min = 0L, max = as.integer(2L^16L - 1L)),
-  "uint32" = list(min = 0L, max = 2L^32L - 1L),
-  "uint64" = list(min = 0L, max = 2L^64L - 1L)
-) |>
-  list2env(hash = TRUE, parent = emptyenv())
+  "int64" = list(min = -2L^(64L - 1L), max = 2L^(64L - 1L) - 1L)
+)
 
 usethis::use_data(
   SUPPORTED_V3_TYPES,
