@@ -211,3 +211,13 @@ is_integerish <- function(x) {
     warning(..., call. = FALSE)
   }
 }
+
+.setup_progressor <- function(steps) {
+  # TODO: also set p to NULL if no handler is registered.
+  # Otherwise, there is a relatively significant overhead in calling the
+  # progressor even when no handler is registered.
+  if (!requireNamespace("progressr", quietly = TRUE)) {
+    return(function(...) NULL)
+  }
+  progressr::progressor(steps = steps)
+}
