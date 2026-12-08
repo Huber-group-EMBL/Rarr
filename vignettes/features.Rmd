@@ -68,7 +68,7 @@ datatype support.  It will be updated as progress is made.
 | V3 `fixed_length_utf32` | &#x2714; / &#x2714; | (via `{grumpy}`) |
 |`void *`             | &#x274C; / &#x274C; | |
 | V2 structured data types | &#x2714; / &#x274C; | (via `{grumpy}`) |
-| V3 structured data types | &#x2714; / &#x274C; | This type is superseded by V3 struct data types.and the specification says implementation MUST NOT implement writing. (via `{grumpy}`) |
+| V3 structured data types | &#x2714; / &#x274C; | This type is superseded by V3 struct data types and the specification says implementation MUST NOT implement writing. (via `{grumpy}`) |
 | V3 struct data types | &#x2714; / &#x274C; | (via `{grumpy}`) |
 
 Scalars can only be written via `update_zarr_array()`. `write_zarr_array()` requires `x` to be an array so it can only write arrays with a single dimensions of length 1 (which behave mostly like a scalar in R).
