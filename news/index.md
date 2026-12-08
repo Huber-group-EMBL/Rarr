@@ -15,7 +15,10 @@
   [digest](https://github.com/eddelbuettel/digest) package.
 - Reading arrays encoded with `reshape` codec is now supported. Writing
   with `reshape` codec is not supported yet.
-- Reading and writing arrays with `packbits` is now supported.
+- Reading and writing arrays with `packbits` is now supported. This
+  fulfills a request from Ilan Gold.
+- Reading and writing the `int2`, `uint2`, `int4`, `uint4` data types is
+  now supported.
 
 ### Breaking changes
 

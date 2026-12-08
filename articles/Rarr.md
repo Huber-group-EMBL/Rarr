@@ -411,7 +411,7 @@ contents is as expected.
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] progressr_1.1.0  Rarr_2.3.15      BiocStyle_2.42.0
+    ## [1] progressr_1.1.0  Rarr_2.3.16      BiocStyle_2.42.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] Matrix_1.7-6        jsonlite_2.0.0      crayon_1.5.3       
