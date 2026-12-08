@@ -161,11 +161,9 @@ read_data <- function(
     return(output)
   }
 
-  if (requireNamespace("progressr", quietly = TRUE)) {
-    p <- progressr::progressor(steps = min(length(existing_chunks), 100L))
-  } else {
-    p <- function(...) NULL
-  }
+  # Do not print progress more than 100 times for large number of chunks
+  steps <- min(length(existing_chunks), 100L)
+  p <- .setup_progressor(steps = steps)
   warnings <- list()
 
   ## If we attempt to use parallel processing later, we have to change the
@@ -173,6 +171,9 @@ read_data <- function(
   withCallingHandlers(
     {
       for (i in seq_along(existing_chunks)) {
+        if (i %% (length(existing_chunks) %/% steps) == 0L) {
+          p(sprintf("Reading chunk %s", existing_chunks[i]))
+        }
         chunk_and_idx <- .extract_elements(
           # We skip missing chunks here since they will just be filled with the fill value
           # when initializing the consolidated array.
@@ -189,13 +190,6 @@ read_data <- function(
         rlang::inject(output[!!!index_in_result] <- chunk_and_idx[[1L]]) # nolint: implicit_assignment_linter.
         # Assigning a list drops the dim attribute so we have to continuously add it again
         dim(output) <- dim(output) %||% lengths(index)
-        # Do not print progress more than 100 times for large number of chunks
-        if (
-          length(existing_chunks) <= 100L ||
-            i %% (length(existing_chunks) %/% 100L) == 0L
-        ) {
-          p(sprintf("Reading chunk %s", existing_chunks[i])) # update progress
-        }
       }
     },
     warning = function(w) {

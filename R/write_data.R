@@ -389,11 +389,8 @@ write_zarr_array <- function(
   chunk_names <- names(chunk_positions)
   chunk_paths <- paste0(path, chunk_names)
 
-  if (requireNamespace("progressr", quietly = TRUE)) {
-    p <- progressr::progressor(along = chunk_names)
-  } else {
-    p <- function(...) NULL
-  }
+  p <- .setup_progressor(steps = length(chunk_names))
+
   ## iterate over each chunk
   ## TODO: maybe this can be done in parallel with bpmapply() ?
   res <- mapply(
@@ -545,11 +542,7 @@ update_zarr_array <- function(zarr_array_path, x, index) {
     s3_client = NULL
   )
 
-  if (requireNamespace("progressr", quietly = TRUE)) {
-    p <- progressr::progressor(along = chunk_names)
-  } else {
-    p <- function(...) NULL
-  }
+  p <- .setup_progressor(steps = length(chunk_names))
 
   ## only update the chunks that need to be
   ## TODO: maybe this can be done in parallel is bpmapply() ?
