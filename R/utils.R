@@ -15,28 +15,23 @@ check_index <- function(index, metadata) {
     )
   }
 
-  ## If any dimensions are NULL transform into the entirety of that dimension
-  ## Otherwise check provided indices are valid
-  failed <- rep_len(FALSE, index_len)
+  valid <- lengths(index) == 0L
+
   for (i in seq_len(index_len)) {
-    if (is.null(index[[i]])) {
-      index[[i]] <- seq_len(shape[[i]])
-    } else if (
-      length(index[[i]]) > 0L &&
-        (min(index[[i]]) < 1L || max(index[[i]]) > shape[[i]]) ||
-        # Converting to integer and checking for equality doesn't work here
-        # because large integers are stored as doubles but still valid index
-        # values.
-        !is_integerish(index[[i]])
-    ) {
-      failed[i] <- TRUE
-    }
+    valid[i] <- valid[i] || # Empty slices or NULL are automatically valid. Otherwise:
+      (is_integerish(index[[i]]) && # - integerish
+        min(index[[i]]) >= 1L && #  - strictly positive
+        max(index[[i]]) <= shape[[i]]) # - within bounds
   }
 
-  if (any(failed)) {
+  index <- lapply(seq_len(index_len), function(d) {
+    index[[d]] %||% seq_len(shape[[d]])
+  })
+
+  if (!all(valid)) {
     stop(
       "Invalid indices for dimension(s) ",
-      paste(which(failed), collapse = " & "),
+      paste(which(!valid), collapse = " & "),
       " are out of range. ",
       "Each dimension of `index` must contain integerish values between ",
       "1 and the size of that dimension of the array (",
