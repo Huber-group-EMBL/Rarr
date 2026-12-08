@@ -279,7 +279,7 @@ progress is made.</p>
 <tr class="odd">
 <td>V3 structured data types</td>
 <td align="center">✔ / ❌</td>
-<td>This type is superseded by V3 struct data types.and the
+<td>This type is superseded by V3 struct data types and the
 specification says implementation MUST NOT implement writing. (via
 <a href="https://hugogruson.fr/grumpy/" class="external-link">grumpy</a>)</td>
 </tr>
@@ -300,56 +300,55 @@ behave mostly like a scalar in R).</p>
 </h3>
 <p>Please open an <a href="https://github.com/Huber-group-EMBL/Rarr/issues" class="external-link">issue</a> if
 support for a required codec is missing.</p>
-<!-- FIXME: automate the creation of this list from the code -->
 <div class="section level4">
 <h4 id="bytes-bytes-codecs">Bytes-Bytes Codecs<a class="anchor" aria-label="anchor" href="#bytes-bytes-codecs"></a>
 </h4>
 <table class="table">
 <thead><tr class="header">
-<th>Library</th>
+<th align="left">Codec</th>
 <th align="center">Status<br>(reading / writing)</th>
-<th>Notes</th>
+<th align="left">Notes</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>zlib</code></td>
+<td align="left"><code>blosc</code></td>
 <td align="center">✔ / ✔</td>
-<td></td>
+<td align="left"></td>
 </tr>
 <tr class="even">
-<td><code>gzip</code></td>
+<td align="left"><code>zlib</code></td>
 <td align="center">✔ / ✔</td>
-<td></td>
+<td align="left"></td>
 </tr>
 <tr class="odd">
-<td><code>bzip2</code></td>
+<td align="left"><code>gzip</code></td>
 <td align="center">✔ / ✔</td>
-<td></td>
+<td align="left"></td>
 </tr>
 <tr class="even">
-<td><code>blosc</code></td>
+<td align="left"><code>bz2</code></td>
 <td align="center">✔ / ✔</td>
-<td></td>
+<td align="left"></td>
 </tr>
 <tr class="odd">
-<td><code>LZMA</code></td>
+<td align="left"><code>lzma</code></td>
 <td align="center">✔ / ✔</td>
-<td></td>
+<td align="left"></td>
 </tr>
 <tr class="even">
-<td><code>LZ4</code></td>
+<td align="left"><code>lz4</code></td>
 <td align="center">✔ / ✔</td>
-<td></td>
+<td align="left"></td>
 </tr>
 <tr class="odd">
-<td><code>Zstd</code></td>
+<td align="left"><code>zstd</code></td>
 <td align="center">✔ / ✔</td>
-<td></td>
+<td align="left"></td>
 </tr>
 <tr class="even">
-<td><code>crc32c</code></td>
+<td align="left"><code>crc32c</code></td>
 <td align="center">✔ / ✔</td>
-<td></td>
+<td align="left"></td>
 </tr>
 </tbody>
 </table>
@@ -359,37 +358,37 @@ support for a required codec is missing.</p>
 </h4>
 <table class="table">
 <colgroup>
-<col width="22%">
-<col width="64%">
-<col width="14%">
+<col width="15%">
+<col width="25%">
+<col width="59%">
 </colgroup>
 <thead><tr class="header">
-<th>Codec</th>
+<th align="left">Codec</th>
 <th align="center">Status<br>(reading / writing)</th>
-<th>Notes</th>
+<th align="left">Notes</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>bytes</code></td>
+<td align="left"><code>bytes</code></td>
 <td align="center">✔ / ✔</td>
-<td>(via <a href="https://hugogruson.fr/grumpy/" class="external-link">grumpy</a>)</td>
+<td align="left">(via <a href="https://hugogruson.fr/grumpy/" class="external-link">grumpy</a>)</td>
 </tr>
 <tr class="even">
-<td><code>VLen-UTF8</code></td>
-<td align="center">✔ / ✔ *</td>
-<td>Through using the <code>data_type = "string"</code> argument in
-<code><a href="../reference/write_zarr_array.html">write_zarr_array()</a></code>
+<td align="left"><code>vlen-utf8</code></td>
+<td align="center">✔ / ✔</td>
+<td align="left">Through using the <code>data_type = "string"</code>
+argument in <code><a href="../reference/write_zarr_array.html">write_zarr_array()</a></code>
 </td>
 </tr>
 <tr class="odd">
-<td><code>sharding_indexed</code></td>
+<td align="left"><code>sharding_indexed</code></td>
 <td align="center">✔ / ❌</td>
-<td></td>
+<td align="left"></td>
 </tr>
 <tr class="even">
-<td><code>packbits</code></td>
+<td align="left"><code>packbits</code></td>
 <td align="center">✔ / ✔</td>
-<td></td>
+<td align="left"></td>
 </tr>
 </tbody>
 </table>
@@ -399,31 +398,31 @@ support for a required codec is missing.</p>
 </h4>
 <table class="table">
 <colgroup>
-<col width="22%">
-<col width="64%">
-<col width="14%">
+<col width="9%">
+<col width="24%">
+<col width="66%">
 </colgroup>
 <thead><tr class="header">
-<th>Codec</th>
+<th align="left">Codec</th>
 <th align="center">Status<br>(reading / writing)</th>
-<th>Notes</th>
+<th align="left">Notes</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>transpose</code></td>
+<td align="left"><code>transpose</code></td>
 <td align="center">✔ / ✔</td>
-<td></td>
+<td align="left"></td>
 </tr>
 <tr class="even">
-<td><code>reshape</code></td>
+<td align="left"><code>delta</code></td>
 <td align="center">✔ / ❌</td>
-<td></td>
+<td align="left">Legacy v2 numcodec. Writing is not supported since no
+specification exists for it in v3.</td>
 </tr>
 <tr class="odd">
-<td><code>delta</code></td>
+<td align="left"><code>reshape</code></td>
 <td align="center">✔ / ❌</td>
-<td>Legacy v2 numcodec. Writing is not supported since no specification
-exists for it in v3.</td>
+<td align="left"></td>
 </tr>
 </tbody>
 </table>
