@@ -156,6 +156,31 @@ test_that("string zarr arrays can be read correctly", {
   expect_identical(read_zarr_array(path), x)
 })
 
+test_that("partial reads of vlen-utf8 arrays", {
+  p <- system.file(
+    "extdata",
+    "zarr_examples",
+    "column-first",
+    "vlenUTF8.zarr",
+    package = "Rarr"
+  )
+  full <- read_zarr_array(p)
+  # Single chunk; the slice must not decode strings past the last selected
+  # element in storage (row-major) order.
+  expect_identical(
+    read_zarr_array(p, index = list(1:4, 1)),
+    full[1:4, 1, drop = FALSE]
+  )
+  expect_identical(
+    read_zarr_array(p, index = list(4:10, 2:5)),
+    full[4:10, 2:5]
+  )
+  expect_identical(
+    read_zarr_array(p, index = list(c(3L, 8L, 11L), c(1L, 4L))),
+    full[c(3L, 8L, 11L), c(1L, 4L)]
+  )
+})
+
 test_that("v2 and v3 return identical results", {
   zarr_v2 <- system.file(
     "extdata",
