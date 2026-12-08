@@ -114,7 +114,7 @@ read_data <- function(
   if (
     "reshape" %in%
       names(metadata$codecs) &&
-      !all(vapply(chunk_positions, function(c) c$full_chunk, logical(1)))
+      !all(vapply(chunk_positions, function(c) c$full_chunk, logical(1L)))
   ) {
     stop(
       "`reshape` codec is not supported for partial reads.\n",
