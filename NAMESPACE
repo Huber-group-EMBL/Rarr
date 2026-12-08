@@ -33,6 +33,7 @@ importFrom(jsonlite,
   write_json
 )
 importFrom(paws.storage,s3)
+importFrom(rlang,is_integerish)
 importFrom(stats,setNames)
 importFrom(utils,
   modifyList,
