@@ -1,4 +1,5 @@
 #' @keywords internal
+#' @importFrom rlang is_integerish
 check_index <- function(index, metadata) {
   index_len <- length(index)
   shape <- metadata$shape
@@ -160,10 +161,6 @@ check_index <- function(index, metadata) {
     nbytes = entry$nbytes,
     nbits = entry$nbits
   ))
-}
-
-is_integerish <- function(x) {
-  .Call("is_integerish", x)
 }
 
 .mode_from_datatype <- function(data_type) {
