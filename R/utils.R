@@ -59,8 +59,10 @@ check_index <- function(index, metadata) {
         nbytes = typestr$configuration$length_bytes
       ))
     }
-    if (typestr$name == "struct") {
+    if (typestr$name %in% c("struct", "structured")) {
       internal_types <- lapply(typestr$configuration$fields, function(field) {
+        # Compatibility with legacy "structured" format
+        names(field) <- names(field) %||% c("name", "data_type")
         if (
           is.list(field$data_type) &&
             field$data_type$name %in% c("struct", "structured")
@@ -73,38 +75,6 @@ check_index <- function(index, metadata) {
           )
         }
         .parse_datatype_v3(field$data_type)
-      })
-      return(
-        list(
-          base_type = vapply(
-            internal_types,
-            `[[`,
-            "base_type",
-            FUN.VALUE = character(1L)
-          ),
-          nbytes = vapply(
-            internal_types,
-            `[[`,
-            "nbytes",
-            FUN.VALUE = integer(1L)
-          )
-        )
-      )
-    }
-    if (typestr$name == "structured") {
-      internal_types <- lapply(typestr$configuration$fields, function(field) {
-        if (
-          is.list(field$data_type) &&
-            field$data_type$name %in% c("struct", "structured")
-        ) {
-          stop(
-            "Nested structured data types are not supported.\n",
-            "Please open an issue at ",
-            "https://github.com/Huber-group-EMBL/Rarr/issues to request support.",
-            call. = FALSE
-          )
-        }
-        .parse_datatype_v3(field[[2L]])
       })
       return(
         list(
