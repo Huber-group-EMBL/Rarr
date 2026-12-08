@@ -51,10 +51,8 @@
   )
 
   if (zarr_version == 2L) {
-    if (!is.null(dimension_names)) {
-      # The spec says we "SHOULDN'T" do this.
-      metadata_v2$dimension_names <- dimension_names
-    }
+    # The spec says we "SHOULDN'T" do this.
+    metadata_v2$dimension_names <- dimension_names
     write_json(
       metadata_v2,
       file.path(array_path, ".zarray"),
@@ -79,9 +77,7 @@
     if (data_type %in% v3_only_types) {
       metadata_v3$data_type <- data_type
     }
-    if (!is.null(dimension_names)) {
-      metadata_v3$dimension_names <- dimension_names
-    }
+    metadata_v3$dimension_names <- dimension_names
     numcodecs_only <- c("zlib", "lz4", "bz2", "lzma")
     if (length(intersect(names(metadata_v3$codecs), numcodecs_only)) > 0L) {
       warning(
