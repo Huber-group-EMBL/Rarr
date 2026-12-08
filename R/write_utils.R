@@ -63,41 +63,31 @@
     # Lower bitsize types cannot represent NA values.
     return("<i4")
   }
-  # There is no situation where we may return i8 or u8 because these large integers cannot exist in R.
   # FIXME: potential optimization, avoid checking for overflow later if we used this function.
-  max_value <- max(x, na.rm = TRUE)
-  min_value <- min(x, na.rm = TRUE)
+  max_value <- as.numeric(max(x, na.rm = TRUE))
+  min_value <- as.numeric(min(x, na.rm = TRUE))
 
   # We could enable lower bitsize ints but we gain little since:
   # - they are encoded as int8 unless packbits is used
   # - not all implementations may support them
-  # Let's recondider in the future.
+  # Let's reconsider in the future.
   # We ready, switch lowbits to zarr_version == 3L
   enable_lowbitsize <- FALSE
 
-  if (min_value < 0L) {
-    if (min_value >= -2L && max_value <= 1L && enable_lowbitsize) {
-      return("int2")
-    } else if (min_value >= -8L && max_value <= 7L && enable_lowbitsize) {
-      return("int4")
-    } else if (min_value >= -128L && max_value <= 127L) {
-      return("|i1")
-    } else if (min_value >= -32768L && max_value <= 32767L) {
-      return("<i2")
-    } else {
-      return("<i4")
-    }
+  int_ranges <- do.call(rbind, INT_TYPES_RANGE)
+
+  if (!enable_lowbitsize) {
+    int_ranges <- int_ranges[
+      rownames(int_ranges) %notin% c("int2", "int4", "uint2", "uint4"),
+    ]
   }
-  if (max_value <= 3L && enable_lowbitsize) {
-    return("uint2")
-  } else if (max_value <= 15L && enable_lowbitsize) {
-    return("uint4")
-  } else if (max_value <= 255L) {
-    return("|u1")
-  } else if (max_value <= 65535L) {
-    return("<u2")
-  } else {
-    return("<u4")
+
+  for (i in seq_len(nrow(int_ranges))) {
+    if (
+      min_value >= int_ranges[i, "min"] && max_value <= int_ranges[i, "max"]
+    ) {
+      return(rownames(int_ranges)[i])
+    }
   }
 }
 
