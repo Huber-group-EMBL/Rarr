@@ -18,39 +18,30 @@
 #'
 #' @keywords internal
 .prepare_write_data <- function(x, metadata) {
-  data_type <- metadata$data_type
-  # structured data types carry a list here and have no overflow or NA checks
-  is_scalar_type <- !is.list(data_type)
-
-  if (
-    is_scalar_type &&
-      (startsWith(data_type, "int") || startsWith(data_type, "uint"))
-  ) {
+  if (.mode_from_datatype(metadata$data_type) == "integer") {
     x <- .restrict_range(
       x,
-      data_type = data_type,
+      data_type = metadata$data_type,
       out_of_range = "clamp",
       warn = TRUE
     )
   }
 
-  if (is_scalar_type && data_type == "bool" && anyNA(x)) {
+  if (
+    !is.list(metadata$data_type) && metadata$data_type == "bool" && anyNA(x)
+  ) {
     warning(
       "Zarr native 'bool' data type does not support NA values. ",
-      "NA values will be converted to FALSE. ",
+      "NA values will be converted to the FALSE. ",
       "To preserve NA values, use 'uint8' datatype in `write_zarr_array()` and `as.logical()` after reading.",
       call. = FALSE
     )
   }
-  if (
-    is.list(metadata$data_type) &&
-      metadata$data_type$name %in%
-        c("null_terminated_bytes", "fixed_length_utf32") &&
-      anyNA(x)
-  ) {
+  if (.mode_from_datatype(metadata$data_type) == "character" && anyNA(x)) {
     warning(
-      "Zarr 'null_terminated_bytes' and 'fixed_length_utf32' data types do not support NA values. ",
-      "NA values will be converted to empty strings. ",
+      "Zarr 'string', 'null_terminated_bytes' and 'fixed_length_utf32' ",
+      "data types do not support NA values. ",
+      "NA values will be converted to empty strings.\n",
       "Use a known mask value (typically, a string absent from your data) to preserve NA values.",
       call. = FALSE
     )
