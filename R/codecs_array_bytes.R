@@ -78,23 +78,19 @@ codec_bytes_encode <- function(input, datatype, endian = NA) {
     outer_chunk_dim <- rev(outer_chunk_dim)
     index_in_chunk <- rev(index_in_chunk)
   }
-  # Strings after the last required element (in column-major order) are
-  # discarded later in the reading pipeline, so there is no need to decode
-  # them.
-  n_needed <- NULL
-  if (
-    !is.null(index_in_chunk) &&
-      !identical(index_in_chunk, lapply(outer_chunk_dim, seq_len))
-  ) {
-    last <- vapply(index_in_chunk, max, integer(1L))
-    strides <- cumprod(c(1L, outer_chunk_dim[-length(outer_chunk_dim)]))
-    n_needed <- sum((last - 1L) * strides) + 1L
+  # Parsing string is the most expensive step so we avoid decoding elements
+  # we're going to discard
+  if (is.null(index_in_chunk)) {
+    flat_index <- seq_len(prod(outer_chunk_dim))
+  } else {
+    flat_index <- S4Arrays:::to_linear_index(index_in_chunk, outer_chunk_dim)
   }
+
   res <- .Call(
     "codec_vlen_utf8_decode_c",
     input,
     outer_chunk_dim,
-    n_needed,
+    flat_index,
     PACKAGE = "Rarr"
   )
   if (order == "C") {
