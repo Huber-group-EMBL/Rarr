@@ -124,39 +124,29 @@ codec_sharding_indexed_decode <- function(
     character(1L)
   )
 
+  if ("crc32c" %in% names(config$index_codecs)) {
+    index_nbytes <- index_nbytes + 4L
+  }
+
   index_location <- config$index_location %||% "end"
   if (index_location == "end") {
     end <- length(input)
-    if ("crc32c" %in% names(config$index_codecs)) {
-      end <- end - 4L
-    }
     index_raw <- input[seq.int(to = end, length.out = index_nbytes)]
   } else {
     index_raw <- input[seq_len(index_nbytes)]
   }
 
-  # NOTE: we cannot read directly as uint because 2^64 - 1 is represented as a
-  # double, which doesn't allow us to represent values exactly.
-  # Equality comparison (to find empty chunks) then doesn't work properly.
-  # We convert empty chunks from -1 to NA to handle them correctly first, and
-  # **then** convert to uint64.
-  # FIXME: eventually handle this through read_chunk(), with a recast codec and
-  # a scalar map from -1 to NA.
-  # FIXME: this fails if extra index codecs are used.
-  index <- convert_bytes_to_array(
+  # NOTE: in theory, this is uint64, not int64, but since we error on values
+  # exceeding 2^53, int64 is sufficient **and easier** (empty chunks are
+  # represented as -1L rather than 2^64-1L)
+  index <- read_chunk(
     index_raw,
-    "int",
-    index_shape,
-    8L,
-    endian = config$index_codecs$bytes$configuration[["endian"]],
+    chunk_dim = index_shape,
+    decoders = .configure_codecs(config$index_codecs, operation = "decode"),
+    datatype = .parse_datatype_v3("int64"),
+    fill_value = NA_integer_,
+    index_in_chunk = NULL,
     order = "C"
-  )
-  index[index == -1L] <- NA
-  index <- .restrict_range(
-    index,
-    data_type = "uint64",
-    out_of_range = "wrap",
-    warn = FALSE
   )
   if (any(index > 2L^53L, na.rm = TRUE)) {
     stop(
@@ -188,7 +178,7 @@ codec_sharding_indexed_decode <- function(
 
   index_in_chunk <- lapply(chunk_dim, seq_len)
   index <- matrix(index, nrow = 2L, byrow = TRUE)
-  non_empty <- !is.na(index[2L, ])
+  non_empty <- index[2L, ] != -1L
   to_read <- which(non_empty & needed)
   for (i in to_read) {
     # Offset caused by index being at the start is already contained in the
