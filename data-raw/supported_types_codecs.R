@@ -14,7 +14,13 @@ CODEC_BYTES_BYTES <- c(
   "numcodecs.crc32c"
 )
 CODEC_ARRAY_ARRAY <- c("transpose", "delta", "reshape")
-CODEC_ARRAY_BYTES <- c("bytes", "vlen-utf8", "sharding_indexed", "packbits")
+CODEC_ARRAY_BYTES <- c(
+  "bytes",
+  "vlen-utf8",
+  "sharding_indexed",
+  "packbits",
+  "numcodecs.pcodec"
+)
 
 SUPPORTED_V3_TYPES <- list(
   "bool" = list(base_type = "bool", nbytes = 1L, nbits = 1L),
