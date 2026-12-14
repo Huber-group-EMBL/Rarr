@@ -103,6 +103,20 @@
     codecs[[
       "sharding_indexed"
     ]]$configuration$configured_inner_codecs <- configured_inner_codecs
+    index_codecs <- cfg$index_codecs
+    index_codecs <- index_codecs |>
+      setNames(vapply(
+        index_codecs,
+        function(x) x$name,
+        FUN.VALUE = character(1L)
+      ))
+    configured_index_codecs <- .configure_codecs(
+      index_codecs,
+      operation = operation
+    )
+    codecs[[
+      "sharding_indexed"
+    ]]$configuration$configured_index_codecs <- configured_index_codecs
   }
 
   # No loop here since there is always a single array_bytes codec
