@@ -1,38 +1,5 @@
 #include "utils.h"
 
-SEXP chop_vec(SEXP x, SEXP _size) {
-  R_xlen_t n = XLENGTH(x);
-  // large ints are stored a double in R so even though it's an integer,
-  // _size is not necessarily an INTSXP.
-  R_xlen_t size = TYPEOF(_size) == INTSXP ? (R_xlen_t) INTEGER(_size)[0]
-                                          : (R_xlen_t) REAL(_size)[0];
-  R_xlen_t m = ceil((double)n / size);
-
-  SEXP result = PROTECT(allocVector(VECSXP, m));
-  SEXP el;
-  
-  R_xlen_t start = 0;
-
-  for (R_xlen_t i = 0; i < m; i++) {
-    if (start + size > n) {
-      size = n - start;
-    }
-    el = allocVector(TYPEOF(x), size);
-    // TODO: figure out how to use GET_REGION_PTR macro
-    if (TYPEOF(x) == INTSXP) {
-      INTEGER_GET_REGION(x, start, size, INTEGER(el));
-    } else if (TYPEOF(x) == RAWSXP) {
-      RAW_GET_REGION(x, start, size, RAW(el));
-    } else if (TYPEOF(x) == REALSXP) {
-      REAL_GET_REGION(x, start, size, REAL(el));
-    }
-    SET_VECTOR_ELT(result, i, el);
-    start += size;
-  }
-  UNPROTECT(1);
-  return result;
-}
-
 // Returns TRUE if every element of `x` equals the scalar `fill`. If `fill` is
 // NA (or NaN), returns TRUE if every element of `x` is NA/NaN. Exits at the
 // first mismatch.

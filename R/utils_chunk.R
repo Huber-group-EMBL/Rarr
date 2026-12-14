@@ -79,21 +79,7 @@
     \(dim_index, chunk_size) {
       # FIXME: add a fast path for decreasing consecutive sequences.
       consecutive <- is.consecutive(dim_index, direction = "increasing")
-      if (consecutive && dim_index[1L] == 1L) {
-        chopped <- .Call("chop_vec", dim_index, chunk_size, PACKAGE = "Rarr")
-        positions_by_chunk <- setNames(chopped, 0L:(length(chopped) - 1L))
-        list(
-          per_dim = positions_by_chunk,
-          in_chunk = lapply(positions_by_chunk, seq_along),
-          full_chunk = setNames(
-            c(
-              rep_len(TRUE, length(positions_by_chunk) - 1L),
-              length(chopped[[length(chopped)]]) == chunk_size
-            ),
-            names(positions_by_chunk)
-          )
-        )
-      } else if (consecutive) {
+      if (consecutive) {
         n <- length(dim_index)
         start0 <- dim_index[1L] - 1L
         first_chunk <- start0 %/% chunk_size
