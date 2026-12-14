@@ -10,7 +10,7 @@ create_empty_zarr_array(
   dim,
   chunk_dim,
   data_type,
-  order = NULL,
+  order = c("F", "C"),
   compressor = use_zstd(),
   fill_value = NULL,
   nchar = NULL,
@@ -71,8 +71,8 @@ create_empty_zarr_array(
 - nchar:
 
   For `datatype = "character"` this parameter gives the maximum length
-  of the stored strings. Only required for `datatype = "|S"` or
-  `datatype = "<U"`. Ignored in all other cases.
+  of the stored strings. It is an error not to specify this for a
+  character array, but it is ignored for other data types.
 
 - dimension_separator:
 

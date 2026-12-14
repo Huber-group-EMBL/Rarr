@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">Rarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.3.16</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,7 +36,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Create an (empty) Zarr array</h1>
-      <small class="dont-index">Source: <a href="https://github.com/Huber-group-EMBL/Rarr/blob/devel/R/write_data.R" class="external-link"><code>R/write_data.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Huber-group-EMBL/Rarr/blob/v2.2/R/write_data.R" class="external-link"><code>R/write_data.R</code></a></small>
       <div class="d-none name"><code>create_empty_zarr_array.Rd</code></div>
     </div>
 
@@ -51,7 +51,7 @@
 <span>  <span class="va">dim</span>,</span>
 <span>  <span class="va">chunk_dim</span>,</span>
 <span>  <span class="va">data_type</span>,</span>
-<span>  order <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  order <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"F"</span>, <span class="st">"C"</span><span class="op">)</span>,</span>
 <span>  compressor <span class="op">=</span> <span class="fu"><a href="compressors.html">use_zstd</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  fill_value <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  nchar <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -112,8 +112,8 @@ data type will be used.</p></dd>
 
 <dt id="arg-nchar">nchar<a class="anchor" aria-label="anchor" href="#arg-nchar"></a></dt>
 <dd><p>For <code>datatype = "character"</code> this parameter gives the maximum
-length of the stored strings. Only required for <code>datatype = "|S"</code> or
-<code>datatype = "&lt;U"</code>. Ignored in all other cases.</p></dd>
+length of the stored strings. It is an error not to specify this for a
+character array, but it is ignored for other data types.</p></dd>
 
 
 <dt id="arg-dimension-separator">dimension_separator<a class="anchor" aria-label="anchor" href="#arg-dimension-separator"></a></dt>
