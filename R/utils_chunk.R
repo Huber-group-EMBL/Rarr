@@ -80,50 +80,34 @@
       consecutive <- is.consecutive(dim_index, direction = "either")
       if (consecutive) {
         n <- length(dim_index)
-        step <- sign(dim_index[n] - dim_index[1L])
-        start0 <- dim_index[1L] - 1L
-        first_chunk <- start0 %/% chunk_size
-        offset <- start0 - first_chunk * chunk_size
-        first_len <- min(n, if (step < 0L) offset + 1L else chunk_size - offset)
-        rest <- n - first_len
-        lens <- c(
-          first_len,
-          rep.int(chunk_size, rest %/% chunk_size)
-        )
-        last_len <- rest %% chunk_size
-        if (last_len > 0L) {
-          lens <- c(lens, last_len)
-        }
-        starts <- cumsum(c(1L, lens[-length(lens)]))
-        ids <- seq.int(first_chunk, by = step, length.out = length(lens))
-        in_chunk_starts <- c(
-          offset + 1L,
-          rep.int(if (step < 0L) chunk_size else 1L, length(lens) - 1L)
-        )
+        first <- dim_index[1L] - 1L
+        last <- dim_index[n] - 1L
+        step <- sign(last - first)
+        ids <- seq.int(first %/% chunk_size, last %/% chunk_size)
+        # In-chunk positions where the run enters and leaves each chunk.
+        edges <- if (step >= 0L) c(1L, chunk_size) else c(chunk_size, 1L)
+        n_chunks <- length(ids)
+        from <- c(first %% chunk_size + 1L, rep.int(edges[1L], n_chunks - 1L))
+        to <- c(rep.int(edges[2L], n_chunks - 1L), last %% chunk_size + 1L)
+        lens <- step * (to - from) + 1L
+        starts <- cumsum(c(1L, lens[-n_chunks]))
         list(
           per_dim = setNames(
-            mapply(seq.int, starts, starts + lens - 1L, SIMPLIFY = FALSE),
+            mapply(seq.int, starts, length.out = lens, SIMPLIFY = FALSE),
             ids
           ),
           in_chunk = setNames(
             mapply(
               seq.int,
-              in_chunk_starts,
+              from,
               by = step,
               length.out = lens,
               SIMPLIFY = FALSE
             ),
             ids
           ),
-          full_chunk = setNames(
-            c(
-              first_len == chunk_size,
-              rep_len(TRUE, rest %/% chunk_size),
-              if (last_len > 0L) FALSE
-            ) &
-              step > 0L, # reversed chunks must still be subset
-            ids
-          )
+          # Reversed chunks must still be subset.
+          full_chunk = setNames(lens == chunk_size & step >= 0L, ids)
         )
       } else {
         index0 <- dim_index - 1L
