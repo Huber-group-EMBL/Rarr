@@ -77,14 +77,14 @@
   #    element.
   results_by_dim <- mapply(
     \(dim_index, chunk_size) {
-      # FIXME: add a fast path for decreasing consecutive sequences.
-      consecutive <- is.consecutive(dim_index, direction = "increasing")
+      consecutive <- is.consecutive(dim_index, direction = "either")
       if (consecutive) {
         n <- length(dim_index)
+        step <- if (dim_index[n] < dim_index[1L]) -1L else 1L
         start0 <- dim_index[1L] - 1L
         first_chunk <- start0 %/% chunk_size
         offset <- start0 - first_chunk * chunk_size
-        first_len <- min(n, chunk_size - offset)
+        first_len <- min(n, if (step < 0L) offset + 1L else chunk_size - offset)
         rest <- n - first_len
         lens <- c(
           first_len,
@@ -95,11 +95,11 @@
           lens <- c(lens, last_len)
         }
         starts <- cumsum(c(1L, lens[-length(lens)]))
-        ids <- seq.int(first_chunk, length.out = length(lens))
-        in_chunk_starts <- c(offset + 1L, rep.int(1L, length(lens) - 1L))
-        # seq.int(from, to) returns an ALTREP object,
-        # whereas seq.int(from, length.out = n) materializes the vector.
-        # https://bugs.r-project.org/show_bug.cgi?id=19282
+        ids <- seq.int(first_chunk, by = step, length.out = length(lens))
+        in_chunk_starts <- c(
+          offset + 1L,
+          rep.int(if (step < 0L) chunk_size else 1L, length(lens) - 1L)
+        )
         list(
           per_dim = setNames(
             mapply(seq.int, starts, starts + lens - 1L, SIMPLIFY = FALSE),
@@ -109,7 +109,8 @@
             mapply(
               seq.int,
               in_chunk_starts,
-              in_chunk_starts + lens - 1L,
+              by = step,
+              length.out = lens,
               SIMPLIFY = FALSE
             ),
             ids
@@ -119,7 +120,8 @@
               first_len == chunk_size,
               rep_len(TRUE, rest %/% chunk_size),
               if (last_len > 0L) FALSE
-            ),
+            ) &
+              step > 0L, # reversed chunks must still be subset
             ids
           )
         )
