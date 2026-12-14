@@ -80,7 +80,7 @@
       consecutive <- is.consecutive(dim_index, direction = "either")
       if (consecutive) {
         n <- length(dim_index)
-        step <- if (dim_index[n] < dim_index[1L]) -1L else 1L
+        step <- sign(dim_index[n] - dim_index[1L])
         start0 <- dim_index[1L] - 1L
         first_chunk <- start0 %/% chunk_size
         offset <- start0 - first_chunk * chunk_size
@@ -126,7 +126,7 @@
           )
         )
       } else {
-        index0 <- reindex(dim_index, from = 1L, to = 0L)
+        index0 <- dim_index - 1L
         chunk_id <- index0 %/% chunk_size
         # We compute the remainder "manually" to avoid expensive %% call,
         # when %/% did all the work already
