@@ -67,13 +67,11 @@
   metadata,
   chunk_dim = unlist(metadata$chunk_grid$configuration$chunk_shape)
 ) {
-  # We try 3 approaches, from the most efficient / most specific to the least
+  # We try 2 approaches, from the most efficient / most specific to the least
   # efficient / most general:
-  # 1. The index is a run of consecutive integers starting at 1: we can chop it
-  #    directly into the chunk positions.
-  # 2. The index is a run of consecutive integers starting anywhere: we can
+  # 1. The index is a run of consecutive integers starting anywhere: we can
   #    compute chunk positions without expanding potentially compact sequences.
-  # 3. The index is arbitrary: we fall back to computing the modulus for each
+  # 2. The index is arbitrary: we fall back to computing the modulus for each
   #    element.
   results_by_dim <- mapply(
     \(dim_index, chunk_size) {
