@@ -32,14 +32,18 @@ dimensions of length 1 (which behave mostly like a scalar in R).
 
 ### Codecs
 
-#### Compression codecs
+Please open an [issue](https://github.com/Huber-group-EMBL/Rarr/issues)
+if support for a required codec is missing.
+
+#### Bytes-Bytes Codecs
 
 [TABLE]
 
-Please open an [issue](https://github.com/Huber-group-EMBL/Rarr/issues)
-if support for a required compression codec is missing.
+#### Array-Bytes Codecs
 
-#### Other codecs
+[TABLE]
+
+#### Array-Array Codecs
 
 [TABLE]
 

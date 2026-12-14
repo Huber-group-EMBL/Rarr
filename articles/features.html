@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">Rarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.3.16</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -62,7 +62,7 @@
             
             <h4 data-toc-skip class="date">14 December 2026</h4>
       
-      <small class="dont-index">Source: <a href="https://github.com/Huber-group-EMBL/Rarr/blob/v2.2/vignettes/features.Rmd" class="external-link"><code>vignettes/features.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Huber-group-EMBL/Rarr/blob/devel/vignettes/features.Rmd" class="external-link"><code>vignettes/features.Rmd</code></a></small>
       <div class="d-none name"><code>features.Rmd</code></div>
     </div>
 
@@ -140,6 +140,26 @@ progress is made.</p>
 <td><code>boolean</code></td>
 <td align="center">✔ / ✔</td>
 <td>(via <a href="https://hugogruson.fr/grumpy/" class="external-link">grumpy</a>)</td>
+</tr>
+<tr class="even">
+<td><code>int2</code></td>
+<td align="center">✔ / ✔</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>uint2</code></td>
+<td align="center">✔ / ✔</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>int4</code></td>
+<td align="center">✔ / ✔</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>uint4</code></td>
+<td align="center">✔ / ✔</td>
+<td></td>
 </tr>
 <tr class="even">
 <td><code>int8</code></td>
@@ -259,7 +279,7 @@ progress is made.</p>
 <tr class="odd">
 <td>V3 structured data types</td>
 <td align="center">✔ / ❌</td>
-<td>This type is superseded by V3 struct data types.and the
+<td>This type is superseded by V3 struct data types and the
 specification says implementation MUST NOT implement writing. (via
 <a href="https://hugogruson.fr/grumpy/" class="external-link">grumpy</a>)</td>
 </tr>
@@ -278,87 +298,131 @@ behave mostly like a scalar in R).</p>
 <div class="section level3">
 <h3 id="codecs">Codecs<a class="anchor" aria-label="anchor" href="#codecs"></a>
 </h3>
+<p>Please open an <a href="https://github.com/Huber-group-EMBL/Rarr/issues" class="external-link">issue</a> if
+support for a required codec is missing.</p>
 <div class="section level4">
-<h4 id="compression-codecs">Compression codecs<a class="anchor" aria-label="anchor" href="#compression-codecs"></a>
+<h4 id="bytes-bytes-codecs">Bytes-Bytes Codecs<a class="anchor" aria-label="anchor" href="#bytes-bytes-codecs"></a>
 </h4>
 <table class="table">
 <thead><tr class="header">
-<th>Library</th>
+<th align="left">Codec</th>
 <th align="center">Status<br>(reading / writing)</th>
-<th>Notes</th>
+<th align="left">Notes</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>zlib / gzip</code></td>
+<td align="left"><code>blosc</code></td>
 <td align="center">✔ / ✔</td>
-<td></td>
+<td align="left"></td>
 </tr>
 <tr class="even">
-<td><code>bzip2</code></td>
+<td align="left"><code>zlib</code></td>
 <td align="center">✔ / ✔</td>
-<td></td>
+<td align="left"></td>
 </tr>
 <tr class="odd">
-<td><code>blosc</code></td>
+<td align="left"><code>gzip</code></td>
 <td align="center">✔ / ✔</td>
-<td></td>
+<td align="left"></td>
 </tr>
 <tr class="even">
-<td><code>LZMA</code></td>
+<td align="left"><code>bz2</code></td>
 <td align="center">✔ / ✔</td>
-<td></td>
+<td align="left"></td>
 </tr>
 <tr class="odd">
-<td><code>LZ4</code></td>
+<td align="left"><code>lzma</code></td>
 <td align="center">✔ / ✔</td>
-<td></td>
+<td align="left"></td>
 </tr>
 <tr class="even">
-<td><code>Zstd</code></td>
+<td align="left"><code>lz4</code></td>
 <td align="center">✔ / ✔</td>
-<td></td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
+<td align="left"><code>zstd</code></td>
+<td align="center">✔ / ✔</td>
+<td align="left"></td>
+</tr>
+<tr class="even">
+<td align="left"><code>crc32c</code></td>
+<td align="center">✔ / ✔</td>
+<td align="left"></td>
 </tr>
 </tbody>
 </table>
-<p>Please open an <a href="https://github.com/Huber-group-EMBL/Rarr/issues" class="external-link">issue</a> if
-support for a required compression codec is missing.</p>
 </div>
 <div class="section level4">
-<h4 id="other-codecs">Other codecs<a class="anchor" aria-label="anchor" href="#other-codecs"></a>
+<h4 id="array-bytes-codecs">Array-Bytes Codecs<a class="anchor" aria-label="anchor" href="#array-bytes-codecs"></a>
 </h4>
 <table class="table">
 <colgroup>
-<col width="22%">
-<col width="64%">
-<col width="14%">
+<col width="15%">
+<col width="25%">
+<col width="59%">
 </colgroup>
 <thead><tr class="header">
-<th>Codec</th>
+<th align="left">Codec</th>
 <th align="center">Status<br>(reading / writing)</th>
-<th>Notes</th>
+<th align="left">Notes</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>endian</code></td>
-<td align="center">✔ / ❌</td>
-<td>(via <a href="https://hugogruson.fr/grumpy/" class="external-link">grumpy</a>)</td>
+<td align="left"><code>bytes</code></td>
+<td align="center">✔ / ✔</td>
+<td align="left">(via <a href="https://hugogruson.fr/grumpy/" class="external-link">grumpy</a>)</td>
 </tr>
 <tr class="even">
-<td><code>transpose</code></td>
+<td align="left"><code>vlen-utf8</code></td>
 <td align="center">✔ / ✔</td>
-<td></td>
-</tr>
-<tr class="odd">
-<td><code>VLen-UTF8</code></td>
-<td align="center">✔ / ✔ *</td>
-<td>Through using the <code>data_type = "string"</code> argument in
-<code><a href="../reference/write_zarr_array.html">write_zarr_array()</a></code>
+<td align="left">Through using the <code>data_type = "string"</code>
+argument in <code><a href="../reference/write_zarr_array.html">write_zarr_array()</a></code>
 </td>
 </tr>
-<tr class="even">
-<td><code>sharding_indexed</code></td>
+<tr class="odd">
+<td align="left"><code>sharding_indexed</code></td>
 <td align="center">✔ / ❌</td>
-<td></td>
+<td align="left"></td>
+</tr>
+<tr class="even">
+<td align="left"><code>packbits</code></td>
+<td align="center">✔ / ✔</td>
+<td align="left"></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level4">
+<h4 id="array-array-codecs">Array-Array Codecs<a class="anchor" aria-label="anchor" href="#array-array-codecs"></a>
+</h4>
+<table class="table">
+<colgroup>
+<col width="9%">
+<col width="24%">
+<col width="66%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Codec</th>
+<th align="center">Status<br>(reading / writing)</th>
+<th align="left">Notes</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left"><code>transpose</code></td>
+<td align="center">✔ / ✔</td>
+<td align="left"></td>
+</tr>
+<tr class="even">
+<td align="left"><code>delta</code></td>
+<td align="center">✔ / ❌</td>
+<td align="left">Legacy v2 numcodec. Writing is not supported since no
+specification exists for it in v3.</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>reshape</code></td>
+<td align="center">✔ / ❌</td>
+<td align="left"></td>
 </tr>
 </tbody>
 </table>

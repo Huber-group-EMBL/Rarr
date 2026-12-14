@@ -23,16 +23,16 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/Huber-group-EMBL/Rarr/blob/v2.2/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/Huber-group-EMBL/Rarr/blob/devel/DESCRIPTION)
 
 Smith M, Gruson H (2026). *Rarr: A Simple and Performant Native R Reader
-& Writer for Zarr Arrays*. R package version 2.2.0,
+& Writer for Zarr v2 & v3 Arrays*. R package version 2.3.16,
 <https://huber-group-embl.github.io/Rarr/>.
 
     @Manual{,
-      title = {Rarr: A Simple and Performant Native R Reader & Writer for Zarr Arrays},
+      title = {Rarr: A Simple and Performant Native R Reader & Writer for Zarr v2 & v3 Arrays},
       author = {Mike Smith and Hugo Gruson},
       year = {2026},
-      note = {R package version 2.2.0},
+      note = {R package version 2.3.16},
       url = {https://huber-group-embl.github.io/Rarr/},
     }

@@ -1,5 +1,70 @@
 # Changelog
 
+## Rarr 2.3
+
+### New features
+
+- [`write_zarr_array()`](https://huber-group-embl.github.io/Rarr/reference/write_zarr_array.md)
+  now accept non-base array-like data, such as `DelayedArray`s.
+- The legacy Zarr v2 `delta` codec can now be used when reading Zarr
+  arrays. This was prompted by its use in Atera data and is now
+  restricted to a subset of all possible cases. Support may be extended
+  on a needs basis.
+- The `crc32c` codec is now supported for both reading and writing. Its
+  use requires installing the
+  [digest](https://github.com/eddelbuettel/digest) package.
+- Reading arrays encoded with `reshape` codec is now supported. Writing
+  with `reshape` codec is not supported yet.
+- Reading and writing arrays with `packbits` is now supported. This
+  fulfills a request from Ilan Gold.
+- Reading and writing the `int2`, `uint2`, `int4`, `uint4` data types is
+  now supported.
+
+### Breaking changes
+
+- The new default for writing character arrays is VLen-UTF8.
+  Fixed-length strings can still be written by explicitly specifying
+  `data_type = "|S"` or `data_type = "<U"`.
+- The `order` argument in
+  [`write_zarr_array()`](https://huber-group-embl.github.io/Rarr/reference/write_zarr_array.md)
+  and
+  [`create_empty_zarr_array()`](https://huber-group-embl.github.io/Rarr/reference/create_empty_zarr_array.md)
+  is now deprecated (as in Zarr v3 specification). Zarr v2 files in both
+  F and C order can still be read.
+
+### Minor improvements
+
+- Working with integerish doubles (e.g., `1.0`, `103.0`, etc.) indices
+  is now faster. Using integers is still faster and the recommended
+  choice when possible.
+- Performance on arrays with a very large number of chunks is greatly
+  improved (~2.5x faster on an array with 100,000 chunks).
+- Reading sharded arrays is now slightly faster, following a report from
+  Robrecht Cannoodt.
+- Specifying the `nchar` argument in
+  [`create_empty_zarr_array()`](https://huber-group-embl.github.io/Rarr/reference/create_empty_zarr_array.md)
+  or
+  [`write_zarr_array()`](https://huber-group-embl.github.io/Rarr/reference/write_zarr_array.md)
+  for any `data_type` that doesn’t use it (i.e., all data types excepted
+  `"|S"` and `"<U"`) now gives a warning.
+
+### Bug fixes
+
+- [`update_zarr_array()`](https://huber-group-embl.github.io/Rarr/reference/update_zarr_array.md)
+  correctly removes existing chunks when the update process would make
+  them full of fill values. Thanks to a patch from Chen-Yang Su.
+- Complex `configuration` for `transpose` codec are not correct.
+
+### Build changes
+
+- The zstd library that ships with Rtools is now used on Windows,
+  matching how Linux and macOS already used a system installation when
+  available. The bundled zstd library is only compiled when no system
+  copy can be found, or when `--with-bundled-libraries` is passed to
+  `configure`.
+- Bundled BLOSC is compiled against the headers of whichever zstd
+  library it is linked with, rather than always the bundled headers.
+
 ## Rarr 2.1
 
 ### Breaking changes

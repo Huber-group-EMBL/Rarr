@@ -31,7 +31,7 @@ and
 
 1.  If the target type is an integer type narrower than R's native
     representation (`int8`, `int16`), clamp out-of-range values via
-    `.truncate_overflow()`. Floats are not clamped, since
+    `.restrict_range()`. Floats are not clamped, since
     [`writeBin()`](https://rdrr.io/r/base/readBin.html) follows IEEE 754
     when narrowing to `float32`, values beyond its range become `Inf` or
     `-Inf`.
