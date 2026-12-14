@@ -9,10 +9,10 @@
  *     [4 bytes] nbytes_i
  *     [nbytes_i bytes] utf-8 string data (no NUL terminator)
  *
- * Only the first `n_needed` strings are decoded (NULL means all). The rest are
+ * Only the strings that won't be discarded later are decoded. The rest are
  * left as "" since they are discarded later in the reading pipeline.
  */
-SEXP codec_vlen_utf8_decode_c(SEXP input, SEXP chunk_dim, SEXP n_needed) {
+SEXP codec_vlen_utf8_decode_c(SEXP input, SEXP chunk_dim, SEXP _flat_index) {
 
   const unsigned char *buf = RAW_RO(input);
   const R_xlen_t buf_len = xlength(input);
@@ -29,14 +29,10 @@ SEXP codec_vlen_utf8_decode_c(SEXP input, SEXP chunk_dim, SEXP n_needed) {
   const unsigned char *pos = buf + 4;
   const unsigned char *end = buf + buf_len;
 
-  uint32_t n_decode = nvalues;
-  if (!isNull(n_needed)) {
-    double n = asReal(n_needed);
-    if (!ISNAN(n) && n >= 0 && n < (double)nvalues)
-      n_decode = (uint32_t)n;
-  }
 
-  for (uint32_t i = 0; i < n_decode; i++) {
+  R_xlen_t i_in_index = 0;
+  const int *flat_index = INTEGER(_flat_index);
+  for (uint32_t i = 0; i < nvalues; i++) {
 
     if (pos + 4 > end)
       error("vlen-utf8 buffer too short reading length of element %u", i);
@@ -48,7 +44,16 @@ SEXP codec_vlen_utf8_decode_c(SEXP input, SEXP chunk_dim, SEXP n_needed) {
     if (pos + nbytes > end)
       error("vlen-utf8 buffer too short reading data of element %u", i);
 
-    SET_STRING_ELT(data, i, mkCharLenCE((const char *)pos, (int)nbytes, CE_UTF8));
+
+    // flat_index is still 1-indexed
+    if (i+1 != flat_index[i_in_index]) {
+      SET_STRING_ELT(data, i, R_BlankString);
+    } else {
+      SET_STRING_ELT(data, i, mkCharLenCE((const char *)pos, (int)nbytes, CE_UTF8));
+      i_in_index++;
+      if (i_in_index > xlength(_flat_index))
+        break;
+    }
     pos += nbytes;
   }
 
