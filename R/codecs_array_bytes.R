@@ -118,13 +118,8 @@ codec_sharding_indexed_decode <- function(
   index_shape <- c(n_chunks_per_dim, 2L)
   index_length <- prod(index_shape)
   index_nbytes <- index_length * 8L
-  names(config$index_codecs) <- vapply(
-    config$index_codecs,
-    function(x) x$name,
-    character(1L)
-  )
 
-  if ("crc32c" %in% names(config$index_codecs)) {
+  if (!is.null(config$configured_index_codecs$bytes_bytes$crc32c)) {
     index_nbytes <- index_nbytes + 4L
   }
 
@@ -142,8 +137,12 @@ codec_sharding_indexed_decode <- function(
   index <- read_chunk(
     index_raw,
     chunk_dim = index_shape,
-    decoders = .configure_codecs(config$index_codecs, operation = "decode"),
-    datatype = .parse_datatype_v3("int64"),
+    decoders = config$configured_index_codecs,
+    datatype = list(
+      base_type = "int",
+      nbytes = 8L,
+      nbits = 64L
+    ),
     fill_value = NA_integer_,
     index_in_chunk = NULL,
     order = "C"
