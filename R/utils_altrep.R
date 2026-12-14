@@ -20,13 +20,3 @@ is.consecutive <- function(
         !is.unsorted(rev(x), strictly = TRUE))
   )
 }
-
-reindex <- function(x, from = 1L, to = 0L) {
-  offset <- from - to
-  if (is.consecutive(x, direction = "either")) {
-    res <- (x[1L] - offset):(x[length(x)] - offset)
-  } else {
-    res <- x - offset
-  }
-  return(res)
-}
