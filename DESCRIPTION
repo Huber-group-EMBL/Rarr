@@ -1,5 +1,5 @@
 Package: Rarr
-Title: A Simple and Performant Native R Reader & Writer for Zarr Arrays
+Title: A Simple and Performant Native R Reader & Writer for Zarr v2 & v3 Arrays 
 Version: 2.3.16
 Authors@R: c(
     person("Mike", "Smith", role = c("aut", "ccp"),
