@@ -55,16 +55,14 @@
   }
 
   if (operation == "decode") {
-    codecs <- rev(codecs)
-    codecs_names <- rev(codecs_names)
+    array_array_codecs <- rev(array_array_codecs)
+    bytes_bytes_codecs <- rev(bytes_bytes_codecs)
   }
 
-  array_array_codecs <- intersect(codecs_names, CODEC_ARRAY_ARRAY)
-  array_bytes_codecs <- intersect(codecs_names, CODEC_ARRAY_BYTES)
-  bytes_bytes_codecs <- intersect(codecs_names, CODEC_BYTES_BYTES)
-
   if (
-    any(c("crc32c", "numcodecs.crc32c") %in% bytes_bytes_codecs) &&
+    any(
+      c("crc32c", "numcodecs.crc32c") %in% codecs_names[bytes_bytes_codecs]
+    ) &&
       !requireNamespace("digest", quietly = TRUE)
   ) {
     stop(
@@ -75,11 +73,9 @@
 
   ## Validation
   ## TODO: add this for all codecs.
-  for (candidate_codec in intersect(
-    c("reshape", "packbits", "delta"),
-    codecs_names
-  )) {
-    cfg <- codecs[[candidate_codec]]$configuration %||% list()
+  for (i in which(codecs_names %in% c("reshape", "packbits", "delta"))) {
+    candidate_codec <- codecs_names[[i]]
+    cfg <- codecs[[i]]$configuration %||% list()
     func_name <- paste("codec", candidate_codec, "validate", sep = "_")
     do.call(func_name, cfg)
   }
@@ -88,22 +84,24 @@
   array_bytes_env <- list()
   bytes_bytes_env <- list()
 
-  for (candidate_codec in array_array_codecs) {
-    cfg <- codecs[[candidate_codec]]$configuration
+  for (i in array_array_codecs) {
+    candidate_codec <- codecs_names[[i]]
+    cfg <- codecs[[i]]$configuration
     func_name <- paste(
       "codec",
       candidate_codec,
       operation,
       sep = "_"
     )
-    array_array_env[[candidate_codec]] <- Partial_with_splicing(
+    array_array_env[[length(array_array_env) + 1L]] <- Partial_with_splicing(
       func_name,
       !!!cfg
     )
+    names(array_array_env)[length(array_array_env)] <- candidate_codec
   }
 
-  if ("sharding_indexed" %in% array_bytes_codecs) {
-    cfg <- codecs[["sharding_indexed"]]$configuration
+  if (codecs_names[[array_bytes_codecs]] == "sharding_indexed") {
+    cfg <- codecs[[array_bytes_codecs]]$configuration
     inner_codecs <- cfg$codecs
     inner_codecs <- inner_codecs |>
       setNames(vapply(
@@ -116,7 +114,7 @@
       operation = operation
     )
     codecs[[
-      "sharding_indexed"
+      array_bytes_codecs
     ]]$configuration$configured_inner_codecs <- configured_inner_codecs
     index_codecs <- cfg$index_codecs
     index_codecs <- index_codecs |>
@@ -130,21 +128,23 @@
       operation = operation
     )
     codecs[[
-      "sharding_indexed"
+      array_bytes_codecs
     ]]$configuration$configured_index_codecs <- configured_index_codecs
   }
 
   # No loop here since there is always a single array_bytes codec
+  array_bytes_name <- codecs_names[[array_bytes_codecs]]
   cfg <- codecs[[array_bytes_codecs]]$configuration
-  func_name <- paste("codec", array_bytes_codecs, operation, sep = "_")
-  array_bytes_env[[array_bytes_codecs]] <- Partial_with_splicing(
+  func_name <- paste("codec", array_bytes_name, operation, sep = "_")
+  array_bytes_env[[array_bytes_name]] <- Partial_with_splicing(
     func_name,
     !!!cfg
   )
 
   # Compressors
-  for (candidate_codec in bytes_bytes_codecs) {
-    cfg <- codecs[[candidate_codec]]$configuration
+  for (i in bytes_bytes_codecs) {
+    candidate_codec <- codecs_names[[i]]
+    cfg <- codecs[[i]]$configuration
     # Aliases
     candidate_codec <- switch(
       candidate_codec,
@@ -184,10 +184,11 @@
       operation,
       sep = "_"
     )
-    bytes_bytes_env[[candidate_codec]] <- Partial_with_splicing(
+    bytes_bytes_env[[length(bytes_bytes_env) + 1L]] <- Partial_with_splicing(
       func_name,
       !!!cfg
     )
+    names(bytes_bytes_env)[length(bytes_bytes_env)] <- candidate_codec
   }
 
   return(
