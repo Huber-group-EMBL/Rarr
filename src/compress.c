@@ -23,17 +23,17 @@ SEXP compress_chunk_BLOSC(
   SEXP output = PROTECT(Rf_allocVector(RAWSXP, output_size));
   void *p_output = RAW(output);
 
-  blosc_init();
-  blosc_set_compressor(compressor_name);
-  blosc_set_blocksize(block_size);
-  int dsize = blosc_compress(
+  int dsize = blosc_compress_ctx(
     compression_level, 
     shuffle_mode, 
     typesize,
     input_size, 
     p_input, 
     p_output, 
-    output_size
+    output_size,
+    compressor_name,
+    block_size,
+    1
   );
 
   if(dsize < 0) {
@@ -45,11 +45,11 @@ SEXP compress_chunk_BLOSC(
     return input;
   }
 
-    /* shrink our output buffer to contain only the compressed bytes */
-    output = Rf_xlengthgets(output, dsize);
+  /* shrink our output buffer to contain only the compressed bytes */
+  output = Rf_xlengthgets(output, dsize);
 
-    UNPROTECT(1);
-    return output;
+  UNPROTECT(1);
+  return output;
 } 
 
 SEXP compress_chunk_LZ4(SEXP input) {
