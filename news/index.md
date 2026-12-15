@@ -54,6 +54,8 @@
   correctly removes existing chunks when the update process would make
   them full of fill values. Thanks to a patch from Chen-Yang Su.
 - Complex `configuration` for `transpose` codec are not correct.
+- [`write_zarr_array()`](https://huber-group-embl.github.io/Rarr/reference/write_zarr_array.md)
+  no longer warns when writing an empty integer array.
 
 ### Build changes
 
