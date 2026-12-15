@@ -14,9 +14,24 @@
   codecs_names <- names(codecs)
   operation <- match.arg(operation)
 
-  bytes_bytes_codecs <- intersect(codecs_names, CODEC_BYTES_BYTES)
-  array_array_codecs <- intersect(codecs_names, CODEC_ARRAY_ARRAY)
-  array_bytes_codecs <- intersect(codecs_names, CODEC_ARRAY_BYTES)
+  unsupported_codecs <- setdiff(
+    codecs_names,
+    c(CODEC_ARRAY_ARRAY, CODEC_ARRAY_BYTES, CODEC_BYTES_BYTES)
+  )
+  if (length(unsupported_codecs) > 0L) {
+    stop(
+      "The following codecs are not supported: ",
+      toString(unsupported_codecs),
+      ". ",
+      "Please open an issue requesting support at ",
+      "https://github.com/Huber-group-EMBL/Rarr/issues.",
+      call. = FALSE
+    )
+  }
+
+  array_array_codecs <- which(codecs_names %in% CODEC_ARRAY_ARRAY)
+  array_bytes_codecs <- which(codecs_names %in% CODEC_ARRAY_BYTES)
+  bytes_bytes_codecs <- which(codecs_names %in% CODEC_BYTES_BYTES)
 
   if (length(array_bytes_codecs) != 1L) {
     stop(
@@ -30,24 +45,24 @@
     )
   }
 
-  unsupported_codecs <- setdiff(
-    codecs_names,
-    c(
-      bytes_bytes_codecs,
-      array_array_codecs,
-      array_bytes_codecs
-    )
-  )
-  if (length(unsupported_codecs) > 0L) {
+  if (
+    is.unsorted(c(array_array_codecs, array_bytes_codecs, bytes_bytes_codecs))
+  ) {
     stop(
-      "The following codecs are not supported: ",
-      toString(unsupported_codecs),
-      ". ",
-      "Please open an issue requesting support at ",
-      "https://github.com/Huber-group-EMBL/Rarr/issues.",
+      "The codecs are not in the expected order.",
       call. = FALSE
     )
   }
+
+  if (operation == "decode") {
+    codecs <- rev(codecs)
+    codecs_names <- rev(codecs_names)
+  }
+
+  array_array_codecs <- intersect(codecs_names, CODEC_ARRAY_ARRAY)
+  array_bytes_codecs <- intersect(codecs_names, CODEC_ARRAY_BYTES)
+  bytes_bytes_codecs <- intersect(codecs_names, CODEC_BYTES_BYTES)
+
   if (
     any(c("crc32c", "numcodecs.crc32c") %in% bytes_bytes_codecs) &&
       !requireNamespace("digest", quietly = TRUE)
@@ -69,9 +84,9 @@
     do.call(func_name, cfg)
   }
 
-  bytes_bytes_env <- list()
   array_array_env <- list()
   array_bytes_env <- list()
+  bytes_bytes_env <- list()
 
   for (candidate_codec in array_array_codecs) {
     cfg <- codecs[[candidate_codec]]$configuration
@@ -178,8 +193,8 @@
   return(
     list(
       array_array = array_array_env,
-      bytes_bytes = bytes_bytes_env,
-      array_bytes = array_bytes_env
+      array_bytes = array_bytes_env,
+      bytes_bytes = bytes_bytes_env
     )
   )
 }
