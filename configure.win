@@ -37,6 +37,33 @@ else
   BUILD_ZSTD="libzstd.a"
 fi
 
+## blosc (and the lz4 it depends on) also ship with Rtools.
+## Requires the Rtools zstd too, so we never mix it with the bundled zstd.
+BLOSC_HAVE=no
+if [ "${bundled_libs}" = "no" ] && [ "${ZSTD_HAVE}" = "yes" ]; then
+  BLOSC_CONFTEST="conftest_blosc_$$"
+  cat > "${BLOSC_CONFTEST}.c" <<'EOF'
+#include <blosc.h>
+#include <lz4.h>
+#include <lz4hc.h>
+int main(void) { blosc_init(); blosc_destroy(); return LZ4_versionNumber() > 0 ? 0 : 1; }
+EOF
+  if ${CC} "${BLOSC_CONFTEST}.c" -lblosc -llz4 -lzstd -lz -o "${BLOSC_CONFTEST}.exe" >/dev/null 2>&1; then
+    BLOSC_HAVE=yes
+  fi
+  rm -f "${BLOSC_CONFTEST}.c" "${BLOSC_CONFTEST}.exe"
+fi
+
+if [ "${BLOSC_HAVE}" = "yes" ]; then
+  BLOSC_CPPFLAGS=""
+  BLOSC_LIB="-lblosc -llz4"
+  BUILD_BLOSC=""
+else
+  BLOSC_CPPFLAGS="-DRARR_BUNDLED_BLOSC"
+  BLOSC_LIB="compression_tools/blosc/libblosc.a"
+  BUILD_BLOSC="libblosc.a"
+fi
+
 case "${MACHINE}" in
   aarch64*|arm64*)
     MSSE2=""
@@ -102,6 +129,9 @@ sed \
 -e "s^@CXX@^${CXX}^" \
 -e "s^@CPPFLAGS@^${CPPFLAGS}^" \
 -e "s^@ZSTD_CPPFLAGS@^${ZSTD_CPPFLAGS}^" \
+-e "s^@BLOSC_CPPFLAGS@^${BLOSC_CPPFLAGS}^" \
+-e "s^@BLOSC_LIB@^${BLOSC_LIB}^" \
+-e "s^@BUILD_BLOSC@^${BUILD_BLOSC}^" \
 -e "s^@ZSTD_LIB@^${ZSTD_LIB}^" \
 -e "s^@BUILD_ZSTD@^${BUILD_ZSTD}^" \
 -e "s^@RANLIB@^${RANLIB}^" \
