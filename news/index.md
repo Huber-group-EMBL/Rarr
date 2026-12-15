@@ -56,6 +56,11 @@
 - Complex `configuration` for `transpose` codec are not correct.
 - [`write_zarr_array()`](https://huber-group-embl.github.io/Rarr/reference/write_zarr_array.md)
   no longer warns when writing an empty integer array.
+- Encoding chunks with the blosc codec no longer produces uncompressed
+  chunks in rare edge cases where compression would result in larger
+  data size. This could cause inconsistency across chunks and a mismatch
+  between what the zarr metadata states and how the chunks are actually
+  encoded.
 
 ### Build changes
 

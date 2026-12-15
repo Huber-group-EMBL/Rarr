@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">Rarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.3.16</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.3.17</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,6 +70,7 @@
 <li>Complex <code>configuration</code> for <code>transpose</code> codec are not correct.</li>
 <li>
 <code><a href="../reference/write_zarr_array.html">write_zarr_array()</a></code> no longer warns when writing an empty integer array.</li>
+<li>Encoding chunks with the blosc codec no longer produces uncompressed chunks in rare edge cases where compression would result in larger data size. This could cause inconsistency across chunks and a mismatch between what the zarr metadata states and how the chunks are actually encoded.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="build-changes-2-3">Build changes<a class="anchor" aria-label="anchor" href="#build-changes-2-3"></a></h3>
