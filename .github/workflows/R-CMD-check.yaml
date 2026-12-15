@@ -44,6 +44,12 @@ jobs:
           http-user-agent: ${{ matrix.config.http-user-agent }}
           use-public-rspm: true
 
+      - name: Install CRAN macOS gettext library (R-devel source builds)
+        # Required to compile Matrix from source on macOS with R-devel
+        if: runner.os == 'macOS' && matrix.config.r == 'devel'
+        run: |
+          sudo Rscript -e 'source("https://mac.R-project.org/bin/install.R"); install.libs("gettext")'
+
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           extra-packages: any::rcmdcheck
