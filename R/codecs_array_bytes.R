@@ -71,6 +71,7 @@ codec_bytes_encode <- function(input, datatype, endian = NA) {
   input,
   outer_chunk_dim,
   index_in_chunk = NULL,
+  full_chunk = FALSE,
   order,
   ...
 ) {
@@ -82,10 +83,7 @@ codec_bytes_encode <- function(input, datatype, endian = NA) {
   # discarded later in the reading pipeline, so there is no need to decode
   # them.
   n_needed <- NULL
-  if (
-    !is.null(index_in_chunk) &&
-      !identical(index_in_chunk, lapply(outer_chunk_dim, seq_len))
-  ) {
+  if (!full_chunk && !is.null(index_in_chunk)) {
     last <- vapply(index_in_chunk, max, integer(1L))
     strides <- cumprod(c(1L, outer_chunk_dim[-length(outer_chunk_dim)]))
     n_needed <- sum((last - 1L) * strides) + 1L
@@ -107,6 +105,7 @@ codec_sharding_indexed_decode <- function(
   input,
   outer_chunk_dim,
   index_in_chunk,
+  full_chunk = FALSE,
   datatype,
   fill_value,
   ...
@@ -159,10 +158,7 @@ codec_sharding_indexed_decode <- function(
   # Inner chunks that don't overlap `index_in_chunk` are discarded by the
   # caller, so skip reading and decoding them. They stay as `fill_value`.
   needed <- TRUE
-  if (
-    !is.null(index_in_chunk) &&
-      !identical(index_in_chunk, lapply(outer_chunk_dim, seq_len))
-  ) {
+  if (!full_chunk && !is.null(index_in_chunk)) {
     needed <- lapply(seq_len(nb_dims), function(d) {
       flag <- logical(n_chunks_per_dim[[d]])
       flag[(index_in_chunk[[d]] - 1L) %/% chunk_dim[[d]] + 1L] <- TRUE

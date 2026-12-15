@@ -244,6 +244,7 @@ read_data <- function(
     datatype = metadata$datatype,
     fill_value = metadata$fill_value,
     index_in_chunk = index_in_chunk,
+    full_chunk = full_chunk,
     order = metadata$order %||% "C" # order is absent from v3 metadata
   )
 
@@ -273,6 +274,7 @@ read_chunk <- function(
   datatype,
   fill_value,
   index_in_chunk = NULL,
+  full_chunk = FALSE,
   order
 ) {
   # Array -> Array codecs (e.g. transpose) may reorder elements, so the index
@@ -296,6 +298,7 @@ read_chunk <- function(
     datatype = datatype,
     fill_value = fill_value,
     index_in_chunk = index_in_chunk,
+    full_chunk = full_chunk,
     order = order
   )
 
