@@ -59,21 +59,12 @@
     bytes_bytes_codecs <- rev(bytes_bytes_codecs)
   }
 
-  if (
-    any(
-      c("crc32c", "numcodecs.crc32c") %in% codecs_names[bytes_bytes_codecs]
-    ) &&
-      !requireNamespace("digest", quietly = TRUE)
-  ) {
-    stop(
-      "The 'crc32c' codec requires the 'digest' package. Please install it.",
-      call. = FALSE
-    )
-  }
-
   ## Validation
   ## TODO: add this for all codecs.
-  for (i in which(codecs_names %in% c("reshape", "packbits", "delta"))) {
+  for (i in which(
+    codecs_names %in%
+      c("reshape", "packbits", "delta", "crc32c", "numcodecs.crc32c")
+  )) {
     candidate_codec <- codecs_names[[i]]
     cfg <- codecs[[i]]$configuration %||% list()
     func_name <- paste("codec", candidate_codec, "validate", sep = "_")

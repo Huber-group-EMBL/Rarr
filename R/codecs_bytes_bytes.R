@@ -126,6 +126,15 @@ codec_zstd_encode <- function(bytes, ...) {
   memCompress(bytes, type = "zstd")
 }
 
+codec_numcodecs.crc32c_validate <- codec_crc32c_validate <- function(config) {
+  if (!requireNamespace("digest", quietly = TRUE)) {
+    stop(
+      "The 'crc32c' codec requires the 'digest' package. Please install it.",
+      call. = FALSE
+    )
+  }
+}
+
 codec_crc32c_decode <- function(bytes, ...) {
   # NOTE: digest docs say:
   # > For crc32c, the portable (i.e. non-hardware accelerated) version from
