@@ -43,6 +43,21 @@ test_that("An empty zarr array with dimension 0 can be created", {
   expect_identical(read_zarr_array(empty_zarr_v3), array(integer(0)))
 })
 
+test_that("An empty integer array is written without warnings", {
+  for (zarr_version in c(2L, 3L)) {
+    empty_zarr <- withr::local_tempfile(fileext = ".zarr")
+    expect_no_warning(
+      write_zarr_array(
+        array(integer(0)),
+        empty_zarr,
+        chunk_dim = 1,
+        zarr_version = zarr_version
+      )
+    )
+    expect_identical(read_zarr_array(empty_zarr), array(integer(0)))
+  }
+})
+
 test_that("Empty zarr arrays have expected metadata", {
   empty_zarr <- withr::local_tempfile(fileext = ".zarr")
   Rarr::create_empty_zarr_array(

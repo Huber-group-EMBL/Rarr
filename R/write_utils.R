@@ -54,6 +54,10 @@
     # Lower bitsize types cannot represent NA values.
     return("<i4")
   }
+  if (length(x) == 0L) {
+    # Any type fits an empty array.
+    return("uint8")
+  }
   # FIXME: potential optimization, avoid checking for overflow later if we used this function.
   max_value <- as.numeric(max(x, na.rm = TRUE))
   min_value <- as.numeric(min(x, na.rm = TRUE))
