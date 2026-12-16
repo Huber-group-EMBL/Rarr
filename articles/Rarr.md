@@ -390,7 +390,7 @@ contents is as expected.
 
 ### Session info
 
-    ## R Under development (unstable) (2026-12-14 r91092)
+    ## R Under development (unstable) (2026-12-15 r91103)
     ## Platform: x86_64-pc-linux-gnu
     ## Running under: Ubuntu 26.04.1 LTS
     ## 
@@ -418,7 +418,7 @@ contents is as expected.
     ##  [4] compiler_4.7.0      BiocManager_1.30.27 Rcpp_1.1.2         
     ##  [7] jquerylib_0.1.4     systemfonts_1.3.6   IRanges_2.48.0     
     ## [10] textshaping_1.1.0   yaml_2.3.12         fastmap_1.2.0      
-    ## [13] lattice_0.23-1      R6_2.6.1            S4Arrays_1.14.0    
+    ## [13] lattice_0.23-1      R6_2.6.1            S4Arrays_1.14.1    
     ## [16] generics_0.1.4      curl_8.3.0          httr2_1.3.0        
     ## [19] knitr_1.52          BiocGenerics_0.60.1 paws.storage_0.11.0
     ## [22] bookdown_0.48       desc_1.4.3          paws.common_0.9.0  
