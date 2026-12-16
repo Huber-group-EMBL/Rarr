@@ -15,6 +15,8 @@
   a request from Ilan Gold.
 * Reading and writing the `int2`, `uint2`, `int4`, `uint4` data types is now
   supported.
+* Writing arrays with multiple codecs of the same type 
+  (via `update_zarr_array()`) is now possible.
 
 ## Breaking changes
 
