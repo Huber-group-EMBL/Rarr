@@ -488,17 +488,16 @@ zarr_overview <- function(
 #'
 #' @keywords internal
 #' @noRd
-.base_type2Rtype <- function(base_type)
-{
+.base_type2Rtype <- function(base_type) {
     if (is.null(base_type)) {
       return(NA)
     }
     return(switch(base_type,
       "bool" = "logical",
-      "int" =, "uint" = "integer",
-      "float" =, "bfloat" = "double",
+      "int" = , "uint" = "integer",
+      "float" = , "bfloat" = "double",
       "complex" = "complex",
-      "string" =, "unicode" = "character",
+      "string" = , "unicode" = "character",
       NA
     ))
 }
