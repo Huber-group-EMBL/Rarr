@@ -36,6 +36,7 @@ Imports:
 Suggests:
     BiocStyle,
     digest,
+    icechunk (>= 0.0.0.9000),
     knitr,
     progressr,
     rmarkdown,
@@ -43,6 +44,8 @@ Suggests:
     withr
 VignetteBuilder:
     knitr
+Remotes:
+    earth-mover/icechunk/icechunk-r#2632
 biocViews: DataImport
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
