@@ -37,56 +37,99 @@ else
   BUILD_ZSTD="libzstd.a"
 fi
 
-case "${MACHINE}" in
-  aarch64*|arm64*)
-    MSSE2=""
-    SSE2=""
-    SSE2_BITSHUFFLE_OBJ=""
-    SSE2_BITSHUFFLE=""
-    SSE2_SHUFFLE_OBJ=""
-    SSE2_SHUFFLE=""
-    SSE2_OBJ_PATH=""
-    ;;
-  *)
-    MSSE2="-msse2"
-    SSE2="-DSHUFFLE_SSE2_ENABLED"
-    SSE2_BITSHUFFLE_OBJ="bitshuffle-sse2.o"
-    SSE2_BITSHUFFLE='bitshuffle-sse2.o: bitshuffle-sse2.c\n\t$(CC) $(FLAGS) -c bitshuffle-sse2.c'
-    SSE2_SHUFFLE_OBJ="shuffle-sse2.o"
-    SSE2_SHUFFLE='shuffle-sse2.o: shuffle-sse2.c\n\t$(CC) $(FLAGS) -c shuffle-sse2.c'
-    SSE2_OBJ_PATH="lib/blosc-1.21.6/"
-    ;;
-esac
+## blosc (and the lz4 it depends on) also ship with Rtools.
+## Requires the Rtools zstd too, so we never mix it with the bundled zstd.
+BLOSC_HAVE=no
+if [ "${bundled_libs}" = "no" ] && [ "${ZSTD_HAVE}" = "yes" ]; then
+  BLOSC_CONFTEST="conftest_blosc_$$"
+  ## Rarr exposes all the compressors c-blosc supports (blosclz, lz4, lz4hc,
+  ## snappy, zlib, zstd) but a system blosc can be built without some of them
+  ## (e.g. snappy), so check that they are all available by running a test program.
+  cat > "${BLOSC_CONFTEST}.c" <<'EOF'
+#include <stdio.h>
+#include <string.h>
+#include <blosc.h>
+int main(void) {
+  const char *want[] = {"blosclz", "lz4", "lz4hc", "snappy", "zlib", "zstd"};
+  char list[512], name[32];
+  snprintf(list, sizeof(list), ",%s,", blosc_list_compressors());
+  for (int i = 0; i < 6; i++) {
+    snprintf(name, sizeof(name), ",%s,", want[i]);
+    if (strstr(list, name) == NULL) return 1;
+  }
+  return 0;
+}
+EOF
+  if ${CC} "${BLOSC_CONFTEST}.c" -lblosc -llz4 -lzstd -lz -o "${BLOSC_CONFTEST}.exe" >/dev/null 2>&1 \
+     && "./${BLOSC_CONFTEST}.exe" >/dev/null 2>&1; then
+    BLOSC_HAVE=yes
+  fi
+  rm -f "${BLOSC_CONFTEST}.c" "${BLOSC_CONFTEST}.exe"
+fi
 
-## use R to remove AVX2 references from BLOSC Makefiles
-"${R_HOME}/bin${R_ARCH_BIN}/Rscript.exe" -e 'lines <- gsub("@M?AVX2[A-Z_]*@", "", readLines("src/compression_tools/blosc/lib/blosc-1.21.6/Makefile.in"));
-             lines <- gsub("@MSSE2@", "'"${MSSE2}"'", lines);
-             lines <- gsub("@SSE2@", "'"${SSE2}"'", lines);
-             lines <- gsub("@SSE2_BITSHUFFLE_OBJ@", "'"${SSE2_BITSHUFFLE_OBJ}"'", lines);
-             lines <- gsub("@SSE2_BITSHUFFLE@", "'"${SSE2_BITSHUFFLE}"'", lines);
-             lines <- gsub("@SSE2_SHUFFLE_OBJ@", "'"${SSE2_SHUFFLE_OBJ}"'", lines);
-             lines <- gsub("@SSE2_SHUFFLE@", "'"${SSE2_SHUFFLE}"'", lines);
-             lines <- gsub("@NO_RLIB@", "", lines);
-             lines <- gsub("@ZSTD_INCLUDE@", "'"${ZSTD_INCLUDE}"'", lines);
-             out_file <- file("src/compression_tools/blosc/lib/blosc-1.21.6/Makefile", open="wb");
-             writeLines(lines, con = out_file, sep = "\n");
-             close(out_file);'
+if [ "${BLOSC_HAVE}" = "yes" ]; then
+  BLOSC_CPPFLAGS=""
+  BLOSC_LIB="-lblosc -llz4"
+  BUILD_BLOSC=""
+else
+  BLOSC_CPPFLAGS="-DRARR_BUNDLED_BLOSC"
+  BLOSC_LIB="compression_tools/blosc/libblosc.a"
+  BUILD_BLOSC="libblosc.a"
+fi
 
-"${R_HOME}/bin${R_ARCH_BIN}/Rscript.exe" -e 'lines <- gsub("@M?AVX2[A-Z_]*@", "", readLines("src/compression_tools/blosc/Makefile.in"));
-             lines <- gsub("@MSSE2@", "'"${MSSE2}"'", lines);
-             lines <- gsub("@SSE2@", "'"${SSE2}"'", lines);
-             lines <- gsub("@SSE2_BITSHUFFLE_OBJ@", "'"${SSE2_BITSHUFFLE_OBJ}"'", lines);
-             lines <- gsub("@SSE2_BITSHUFFLE@", "'"${SSE2_BITSHUFFLE}"'", lines);
-             lines <- gsub("@SSE2_SHUFFLE_OBJ@", "'"${SSE2_SHUFFLE_OBJ}"'", lines);
-             lines <- gsub("@SSE2_SHUFFLE@", "'"${SSE2_SHUFFLE}"'", lines);
-             lines <- gsub("@SSE2_OBJ_PATH@", "'"${SSE2_OBJ_PATH}"'", lines);
-             out_file <- file("src/compression_tools/blosc/Makefile", open="wb");
-             writeLines(lines, con = out_file, sep = "\n");
-             close(out_file);'
+## only generate the makefiles of the bundled blosc (and its lz4 and snappy) when we build it
+if [ "${BLOSC_HAVE}" = "no" ]; then
+  case "${MACHINE}" in
+    aarch64*|arm64*)
+      MSSE2=""
+      SSE2=""
+      SSE2_BITSHUFFLE_OBJ=""
+      SSE2_BITSHUFFLE=""
+      SSE2_SHUFFLE_OBJ=""
+      SSE2_SHUFFLE=""
+      SSE2_OBJ_PATH=""
+      ;;
+    *)
+      MSSE2="-msse2"
+      SSE2="-DSHUFFLE_SSE2_ENABLED"
+      SSE2_BITSHUFFLE_OBJ="bitshuffle-sse2.o"
+      SSE2_BITSHUFFLE='bitshuffle-sse2.o: bitshuffle-sse2.c\n\t$(CC) $(FLAGS) -c bitshuffle-sse2.c'
+      SSE2_SHUFFLE_OBJ="shuffle-sse2.o"
+      SSE2_SHUFFLE='shuffle-sse2.o: shuffle-sse2.c\n\t$(CC) $(FLAGS) -c shuffle-sse2.c'
+      SSE2_OBJ_PATH="lib/blosc-1.21.6/"
+      ;;
+  esac
 
-sed \
--e "s^@NO_RLIB@^^" \
-src/compression_tools/blosc/lib/snappy-1.2.2/Makefile.in > src/compression_tools/blosc/lib/snappy-1.2.2/Makefile
+  ## use R to remove AVX2 references from BLOSC Makefiles
+  "${R_HOME}/bin${R_ARCH_BIN}/Rscript.exe" -e 'lines <- gsub("@M?AVX2[A-Z_]*@", "", readLines("src/compression_tools/blosc/lib/blosc-1.21.6/Makefile.in"));
+              lines <- gsub("@MSSE2@", "'"${MSSE2}"'", lines);
+              lines <- gsub("@SSE2@", "'"${SSE2}"'", lines);
+              lines <- gsub("@SSE2_BITSHUFFLE_OBJ@", "'"${SSE2_BITSHUFFLE_OBJ}"'", lines);
+              lines <- gsub("@SSE2_BITSHUFFLE@", "'"${SSE2_BITSHUFFLE}"'", lines);
+              lines <- gsub("@SSE2_SHUFFLE_OBJ@", "'"${SSE2_SHUFFLE_OBJ}"'", lines);
+              lines <- gsub("@SSE2_SHUFFLE@", "'"${SSE2_SHUFFLE}"'", lines);
+              lines <- gsub("@NO_RLIB@", "", lines);
+              lines <- gsub("@ZSTD_INCLUDE@", "'"${ZSTD_INCLUDE}"'", lines);
+              out_file <- file("src/compression_tools/blosc/lib/blosc-1.21.6/Makefile", open="wb");
+              writeLines(lines, con = out_file, sep = "\n");
+              close(out_file);'
+
+  "${R_HOME}/bin${R_ARCH_BIN}/Rscript.exe" -e 'lines <- gsub("@M?AVX2[A-Z_]*@", "", readLines("src/compression_tools/blosc/Makefile.in"));
+              lines <- gsub("@MSSE2@", "'"${MSSE2}"'", lines);
+              lines <- gsub("@SSE2@", "'"${SSE2}"'", lines);
+              lines <- gsub("@SSE2_BITSHUFFLE_OBJ@", "'"${SSE2_BITSHUFFLE_OBJ}"'", lines);
+              lines <- gsub("@SSE2_BITSHUFFLE@", "'"${SSE2_BITSHUFFLE}"'", lines);
+              lines <- gsub("@SSE2_SHUFFLE_OBJ@", "'"${SSE2_SHUFFLE_OBJ}"'", lines);
+              lines <- gsub("@SSE2_SHUFFLE@", "'"${SSE2_SHUFFLE}"'", lines);
+              lines <- gsub("@SSE2_OBJ_PATH@", "'"${SSE2_OBJ_PATH}"'", lines);
+              out_file <- file("src/compression_tools/blosc/Makefile", open="wb");
+              writeLines(lines, con = out_file, sep = "\n");
+              close(out_file);'
+
+  sed \
+  -e "s^@NO_RLIB@^^" \
+  src/compression_tools/blosc/lib/snappy-1.2.2/Makefile.in > src/compression_tools/blosc/lib/snappy-1.2.2/Makefile
+fi
 
 CFLAGS=`"${R_HOME}/bin${R_ARCH_BIN}/Rcmd.exe" config CFLAGS`
 CPICFLAGS=`"${R_HOME}/bin${R_ARCH_BIN}/Rcmd.exe" config CPICFLAGS`
@@ -102,6 +145,9 @@ sed \
 -e "s^@CXX@^${CXX}^" \
 -e "s^@CPPFLAGS@^${CPPFLAGS}^" \
 -e "s^@ZSTD_CPPFLAGS@^${ZSTD_CPPFLAGS}^" \
+-e "s^@BLOSC_CPPFLAGS@^${BLOSC_CPPFLAGS}^" \
+-e "s^@BLOSC_LIB@^${BLOSC_LIB}^" \
+-e "s^@BUILD_BLOSC@^${BUILD_BLOSC}^" \
 -e "s^@ZSTD_LIB@^${ZSTD_LIB}^" \
 -e "s^@BUILD_ZSTD@^${BUILD_ZSTD}^" \
 -e "s^@RANLIB@^${RANLIB}^" \

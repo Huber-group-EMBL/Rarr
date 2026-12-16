@@ -15,6 +15,8 @@
   a request from Ilan Gold.
 * Reading and writing the `int2`, `uint2`, `int4`, `uint4` data types is now
   supported.
+* Writing arrays with multiple codecs of the same type (via 
+  `update_zarr_array()`) is now possible.
 
 ## Breaking changes
 
@@ -58,6 +60,9 @@
   when `--with-bundled-libraries` is passed to `configure`.
 * Bundled BLOSC is compiled against the headers of whichever zstd library it is
   linked with, rather than always the bundled headers.
+* The BLOSC system library is now used on Windows if available. The version 
+  provided by RTools is not sufficient because it doesn't link to all required
+  libraries such as snappy.
 
 # Rarr 2.1
 

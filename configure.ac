@@ -124,11 +124,42 @@ AC_SUBST(ZSTD_CPPFLAGS)
 
 AC_MSG_NOTICE(configuring the BLOSC filter...)
 
+dnl the code includes and calls lz4 directly, so a system blosc is only usable
+dnl together with the system lz4 headers and library
 if test "x$HAVE_BLOSC" = "xyes"; then
-  AC_CHECK_HEADERS([blosc.h], [HAVE_BLOSC_H="yes"], [unset HAVE_BLOSC])
-  if test "x$HAVE_BLOSC_H" = "xyes"; then
+  AC_CHECK_HEADERS([blosc.h lz4.h lz4hc.h],, [unset HAVE_BLOSC])
+  if test "x$HAVE_BLOSC" = "xyes"; then
     AC_CHECK_LIB([blosc], [blosc_compress],, [unset HAVE_BLOSC])
   fi
+  if test "x$HAVE_BLOSC" = "xyes"; then
+    AC_CHECK_LIB([lz4], [LZ4_compress_default],, [unset HAVE_BLOSC])
+  fi
+fi
+
+dnl Rarr exposes all the compressors c-blosc supports (blosclz, lz4, lz4hc,
+dnl snappy, zlib, zstd) but a system blosc can be built without some of them,
+dnl so only use it if it supports all of them.
+if test "x$HAVE_BLOSC" = "xyes"; then
+  AC_MSG_CHECKING([whether system blosc supports all compressors])
+  AC_RUN_IFELSE(
+    [AC_LANG_SOURCE([[
+#include <stdio.h>
+#include <string.h>
+#include <blosc.h>
+int main(void) {
+  const char *want[] = {"blosclz", "lz4", "lz4hc", "snappy", "zlib", "zstd"};
+  char list[512], name[32];
+  snprintf(list, sizeof(list), ",%s,", blosc_list_compressors());
+  for (int i = 0; i < 6; i++) {
+    snprintf(name, sizeof(name), ",%s,", want[i]);
+    if (strstr(list, name) == NULL) return 1;
+  }
+  return 0;
+}
+    ]])],
+    [AC_MSG_RESULT([yes])],
+    [AC_MSG_RESULT([no]); unset HAVE_BLOSC],
+    [AC_MSG_RESULT([cannot check when cross-compiling]); unset HAVE_BLOSC])
 fi
 
 dnl if there's not a system install of blosc build our own version
@@ -230,12 +261,16 @@ if test -z "$HAVE_BLOSC"; then
   AC_SUBST(BUILD_BLOSC, "libblosc.a")
   AC_SUBST(BLOSC_INCLUDE, "-I./lib/blosc-1.21.6")
   AC_SUBST(BLOSC_LIB, "./compression_tools/blosc/libblosc.a")
+  dnl tells the package headers to include the bundled copies rather than <blosc.h> and <lz4.h>
+  BLOSC_CPPFLAGS="-DRARR_BUNDLED_BLOSC"
 else
   AC_MSG_NOTICE(Using system BLOSC library)
   AC_SUBST(BUILD_BLOSC, "")
   AC_SUBST(BLOSC_INCLUDE, "")
-  AC_SUBST(BLOSC_LIB, -lblosc)
+  AC_SUBST(BLOSC_LIB, "-lblosc -llz4")
+  BLOSC_CPPFLAGS=""
 fi
+AC_SUBST(BLOSC_CPPFLAGS)
 
 AC_CONFIG_FILES([src/compression_tools/blosc/lib/blosc-1.21.6/Makefile src/compression_tools/blosc/Makefile src/compression_tools/blosc/lib/snappy-1.2.2/Makefile])
 AC_OUTPUT
