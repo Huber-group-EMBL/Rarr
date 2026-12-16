@@ -83,37 +83,35 @@ test_that("-Inf fill-values are understood correctly", {
 })
 
 test_that("NA fill-values are understood correctly", {
-  zarr_na_fill <- withr::local_tempfile(fileext = ".zarr/")
+  for (data_type in c("integer", "double")) {
+    zarr_na_fill <- withr::local_tempfile(fileext = ".zarr/")
 
-  create_empty_zarr_array(
-    zarr_na_fill,
-    dim = c(4, 10),
-    chunk_dim = c(2, 5),
-    data_type = "double",
-    fill_value = NA_real_
-  )
+    create_empty_zarr_array(
+      zarr_na_fill,
+      dim = c(4, 10),
+      chunk_dim = c(2, 5),
+      data_type = data_type,
+      fill_value = as(NA, data_type)
+    )
 
-  expect_true(
-    is.na(.read_array_metadata(zarr_na_fill)$fill_value)
-  )
+    metadata <- .read_array_metadata(zarr_na_fill)
+    expect_identical(metadata$fill_value, as(NA, data_type))
 
-  index <- list(2:3, 2:6)
-  res <- read_zarr_array(zarr_na_fill, index = index)
+    index <- list(2:3, 2:6)
+    res <- read_zarr_array(zarr_na_fill, index = index)
 
-  expect_true(
-    all(is.na(res))
-  )
-  expect_type(res, "double")
+    expect_true(
+      all(is.na(res))
+    )
+    expect_type(res, data_type)
 
-  update_zarr_array(
-    zarr_na_fill,
-    matrix(10.5, nrow = 2, ncol = 5),
-    index
-  )
-  res <- read_zarr_array(zarr_na_fill)
-  expect_type(res, "double")
-  expect_identical(res[1, 1], NA_real_)
-  expect_identical(res[2, 2], 10.5)
+    m <- matrix(as(10, data_type), nrow = 2, ncol = 5)
+    update_zarr_array(zarr_na_fill, m, index)
+    res <- read_zarr_array(zarr_na_fill)
+    expect_type(res, data_type)
+    expect_identical(res[1, 1], as(NA, data_type))
+    expect_identical(res[2:3, 2:6], m)
+  }
 })
 
 test_that("non-NA values represented as bytes work", {
