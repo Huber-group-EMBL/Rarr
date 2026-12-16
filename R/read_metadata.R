@@ -381,21 +381,25 @@ zarr_overview <- function(
 
 #' Convert special fill values from strings to numbers
 #'
-#' Special case fill values (NaN, Inf, -Inf) are encoded as strings in the Zarr
-#' metadata.  R will create arrays of type character if these are defined and
-#' the chunk isn't present on disk. This function updates the fill value to be
-#' R's representation of these special values, so numeric arrays are created. A
-#' "null" fill value implies no missing values. We set this to NA as you can't
-#' create an array of type NULL in R. It should have no impact if there are
-#' really no missing values.
+#' The raw fill value as returned by .read_json_file() often won't have the
+#' "correct" type, that is, the R type that aligns with 'datatype$base_type'.
+#' This happens for example when it's a string that encodes special double
+#' values like NaN, Inf, or -Inf. If the string is not turned into a double
+#' then R will create arrays of type character instead of double if the chunk
+#' isn't present on disk. It also happens if the raw fill value is the "NA"
+#' string and 'datatype$base_type' is "int", "uint", "float", or "bfloat".
+#' This function updates the fill value to be R's representation of these
+#' special values. In particular, it makes sure that the updated fill value
+#' has the R type that aligns with 'datatype$base_type'.
+#' A "null" fill value implies no missing values. We set this to NA as you
+#' can't create an array of type NULL in R. It should have no impact if there
+#' are really no missing values.
 #'
 #' @param fill_value The fill value as read from the Zarr metadata.
 #' @param datatype A list of details for the array datatype.  Expected to be
 #' produced by [grumpy::parse_npy_datatype()].
 #'
-#' @returns Returns a modified fill value.  The returned value will be equal
-#'   to the input, but with the correct type, unless the `fill_value` entry was one
-#'   of: NULL, "NaN", "Infinity" or "-Infinity".
+#' @return Returns a modified fill value with the "correct" type.
 #'
 #' @keywords internal
 #' @noRd
@@ -436,29 +440,16 @@ zarr_overview <- function(
   ## We set to NA as you can't create an array of NULL in R
   if (is.null(fill_value)) {
     fill_value <- NA
-  } else if (fill_value %in% c("NaN", "Infinity", "-Infinity")) {
-    if (datatype$base_type != "string") {
-      fill_value <- switch(
-        fill_value,
-        "NaN" = NaN,
-        "Infinity" = Inf,
-        "-Infinity" = -Inf
-      )
-    }
-  } else if (is.numeric(fill_value)) {
-    fill_value <- switch(
-      datatype$base_type,
-      "float" = as.double(fill_value),
-      "int" = as.integer(fill_value),
-      "uint" = as.integer(fill_value),
-      "complex" = as.complex(fill_value),
-      "string" = as.character(fill_value),
-      "unicode" = as.character(fill_value),
-      fill_value
-    )
-  } else if (datatype$base_type == "float" && startsWith(fill_value, "0x")) {
-    # FIXME: the spec only defines this for floats but surely it makes
-    # sense to also apply it to int and uint?
+  }
+  wanted_type <- .base_type2Rtype(datatype$base_type)
+  if (is.na(wanted_type)) {
+    return(fill_value)
+  }
+  if (wanted_type %in% c("integer", "double") &&
+      is.character(fill_value) && startsWith(fill_value, "0x"))
+  {
+    ## Note that the spec only defines this for floats but surely it makes
+    ## sense to also apply it to int and uint.
     hex_clean <- sub("^0x", "", fill_value)
     byte_pairs <- paste0(
       "0x",
@@ -470,14 +461,46 @@ zarr_overview <- function(
       "little" = "big",
       "big" = "little"
     )
-    fill_value <- readBin(
+    return(readBin(
       as.raw(byte_pairs),
-      what = "double",
+      what = wanted_type,
       size = datatype$nbytes,
       endian = endian
-    )
+    ))
   }
-  return(fill_value)
+  ## This coercion can emit a warning in various circumstances e.g.
+  ## when coercing "NA" to "integer" or ""double", or when 'fill_value'
+  ## is junk or meaningless. The latter happens for example for various
+  ## datasets in extdata/zarr_examples/structured/ (e.g. common_type.zarr,
+  ## inconsistent_endian.zarr, structured_v3.zarr) where 'fill_value' is
+  ## set to "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA".
+  ## Note that 'as(fill_value, "double")' does the right thing
+  ## when 'fill_value' is "NaN", "Infinity", or "-Infinity" so doesn't
+  ## need special casing.
+  return(suppressWarnings(as(fill_value, wanted_type)))
+}
+
+#' Return R type that aligns with 'base_type'.
+#'
+#' @param base_type The base type as read from the Zarr metadata.
+#'
+#' @return The atomic R type that aligns with 'base_type'.
+#'
+#' @keywords internal
+#' @noRd
+.base_type2Rtype <- function(base_type)
+{
+    if (is.null(base_type)) {
+      return(NA)
+    }
+    return(switch(base_type,
+      "bool" = "logical",
+      "int" =, "uint" = "integer",
+      "float" =, "bfloat" = "double",
+      "complex" = "complex",
+      "string" =, "unicode" = "character",
+      NA
+    ))
 }
 
 #' Read consolidated metadata
