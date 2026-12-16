@@ -77,6 +77,7 @@
 <h3 id="build-changes-2-3">Build changes<a class="anchor" aria-label="anchor" href="#build-changes-2-3"></a></h3>
 <ul><li>The zstd library that ships with Rtools is now used on Windows, matching how Linux and macOS already used a system installation when available. The bundled zstd library is only compiled when no system copy can be found, or when <code>--with-bundled-libraries</code> is passed to <code>configure</code>.</li>
 <li>Bundled BLOSC is compiled against the headers of whichever zstd library it is linked with, rather than always the bundled headers.</li>
+<li>The BLOSC system library is now used on Windows if available. The version provided by RTools is not sufficient because it doesn’t link to all required libraries such as snappy.</li>
 </ul></div>
 </div>
     <div class="section level2">

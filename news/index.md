@@ -74,6 +74,9 @@
   `configure`.
 - Bundled BLOSC is compiled against the headers of whichever zstd
   library it is linked with, rather than always the bundled headers.
+- The BLOSC system library is now used on Windows if available. The
+  version provided by RTools is not sufficient because it doesn’t link
+  to all required libraries such as snappy.
 
 ## Rarr 2.1
 
