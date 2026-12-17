@@ -301,7 +301,9 @@ zarr_overview <- function(
       version_from = 2L,
       version_to = 3L
     )
-  } else if (metadata$node_type == "array" && metadata$zarr_format == 3L) {
+  } else if (metadata$node_type == "group") {
+    return(metadata)
+  } else {
     metadata <- .normalize_v3_metadata(metadata)
   }
 
@@ -437,7 +439,7 @@ zarr_overview <- function(
       return(fill_value)
     }
   }
-  ## a null fill value implies no missing values.
+  ## a null fill value implies no missing values (v2 only).
   ## We set to NA as you can't create an array of NULL in R
   fill_value <- fill_value %||% NA
   wanted_type <- .mode_from_datatype(data_type)
