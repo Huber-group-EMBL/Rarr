@@ -74,8 +74,10 @@ check_index <- function(index, metadata) {
             call. = FALSE
           )
         }
-        .parse_datatype_v3(field$data_type)
-      })
+        # Wrap to list so we can set the name
+        list(.parse_datatype_v3(field$data_type)) |> setNames(field$name)
+      }) |>
+        unlist(recursive = FALSE)
       return(
         list(
           base_type = vapply(
