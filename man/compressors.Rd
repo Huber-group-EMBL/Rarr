@@ -39,7 +39,7 @@ should be used.  Valid options are: \code{"lz4"}, \code{"lz4hc"}, \code{"blosclz
 
 \item{clevel}{An integer from 0 to 9 which controls the speed and level of
 compression. A level of 1 is the fastest compression method and produces
-the least compressions, while 9 is slowest and produces the most compression.
+the largest output, while 9 is slowest and produces the smallest output.
 Compression is turned off completely when level is 0. Defaults to 5.}
 
 \item{shuffle}{Specifies the type of shuffling to perform, if any, prior to
@@ -56,7 +56,7 @@ indicate bit-wise shuffling.}
 
 \item{level}{Specify the compression level to use.  The range of possible
 values is dependant on the compression tool being used.  For example, for
-\code{use_zlib()} this argument can be between 1 & 9, while for \code{use_zstd()}the
+\code{use_zlib()} this argument can be between 1 & 9, while for \code{use_zstd()} the
 valid range is 0 (default; level chosen automatically) to 22.}
 }
 \value{

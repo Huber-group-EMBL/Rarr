@@ -4,7 +4,7 @@
 \name{Rarr-package}
 \alias{Rarr}
 \alias{Rarr-package}
-\title{Rarr: A Simple and Performant Native R Reader & Writer for Zarr Arrays}
+\title{Rarr: A Simple and Performant Native R Reader & Writer for Zarr v2 & v3 Arrays}
 \description{
 The Zarr specification defines a format for chunked, compressed, N-dimensional arrays. Its design allows efficient access to subsets of the stored array, and supports both local and cloud storage systems. Rarr aims to implement this specification in R with minimal reliance on an external tools or libraries.
 }
