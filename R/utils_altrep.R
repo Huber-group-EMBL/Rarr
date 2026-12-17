@@ -1,7 +1,3 @@
-is.scalar <- function(x) {
-  is.atomic(x) && length(x) == 1L
-}
-
 is.consecutive <- function(
   x,
   direction = c("increasing", "decreasing", "either")
