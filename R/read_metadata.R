@@ -439,9 +439,7 @@ zarr_overview <- function(
   }
   ## a null fill value implies no missing values.
   ## We set to NA as you can't create an array of NULL in R
-  if (is.null(fill_value)) {
-    fill_value <- NA
-  }
+  fill_value <- fill_value %||% NA
   wanted_type <- .mode_from_datatype(data_type)
   if (
     wanted_type == "double" &&
