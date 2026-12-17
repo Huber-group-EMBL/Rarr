@@ -410,7 +410,8 @@ zarr_overview <- function(
         function(fill, bt, endian, nbytes) {
           .update_fill_value(
             fill,
-            list(base_type = bt, endian = endian, nbytes = nbytes)
+            list(base_type = bt, endian = endian, nbytes = nbytes),
+            data_type = data_type
           )
         },
         fill_value,
@@ -441,10 +442,7 @@ zarr_overview <- function(
   if (is.null(fill_value)) {
     fill_value <- NA
   }
-  wanted_type <- .base_type2Rtype(datatype$base_type)
-  if (is.na(wanted_type)) {
-    return(fill_value)
-  }
+  wanted_type <- .mode_from_datatype(data_type)
   if (
     wanted_type == "double" &&
       is.character(fill_value) &&
@@ -474,32 +472,11 @@ zarr_overview <- function(
   ## datasets in extdata/zarr_examples/structured/ (e.g. common_type.zarr,
   ## inconsistent_endian.zarr, structured_v3.zarr) where 'fill_value' is
   ## set to "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA".
-  ## Note that 'as(fill_value, "double")' does the right thing
+  ## Note that 'storage.mode(fill_value) <- "double"' does the right thing
   ## when 'fill_value' is "NaN", "Infinity", or "-Infinity" so doesn't
   ## need special casing.
-  return(suppressWarnings(as(fill_value, wanted_type)))
-}
-
-#' Return R type that aligns with 'base_type'.
-#'
-#' @param base_type The base type as read from the Zarr metadata.
-#'
-#' @return The atomic R type that aligns with 'base_type'.
-#'
-#' @keywords internal
-#' @noRd
-.base_type2Rtype <- function(base_type) {
-    if (is.null(base_type)) {
-      return(NA)
-    }
-    return(switch(base_type,
-      "bool" = "logical",
-      "int" = , "uint" = "integer",
-      "float" = , "bfloat" = "double",
-      "complex" = "complex",
-      "string" = , "unicode" = "character",
-      NA
-    ))
+  suppressWarnings(storage.mode(fill_value) <- wanted_type) # nolint: implicit_assignment_linter.
+  return(fill_value)
 }
 
 #' Read consolidated metadata
