@@ -7,7 +7,7 @@
 #'   Zarr array.  Each entry in the list provides the indices in that dimension
 #'   that should be read from the array.  Setting a list entry to `NULL` will
 #'   read everything in the associated dimension.  If this argument is missing
-#'   the entirety of the the Zarr array will be read.
+#'   the entirety of the Zarr array will be read.
 #' @param s3_client Object created by [paws.storage::s3()]. Only required for a
 #'   file on S3. Leave as `NULL` for a file on local storage.
 #'
