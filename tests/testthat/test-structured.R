@@ -70,8 +70,7 @@ test_that("v3 structured data types", {
   dim(res) <- NULL
   for (el in res) {
     expect_length(el, 2L)
-    # FIXME: support names in structured datatypes
-    # expect_named(el, c("x", "y"))
+    expect_named(el, c("x", "y"))
     expect_type(el[[1]], "integer")
     expect_type(el[[2]], "double")
   }
