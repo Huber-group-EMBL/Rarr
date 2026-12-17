@@ -22,6 +22,8 @@
 - Writing arrays with multiple codecs of the same type (via
   [`update_zarr_array()`](https://huber-group-embl.github.io/Rarr/reference/update_zarr_array.md))
   is now possible.
+- Structured data types now return names for each list-element when they
+  are provided.
 
 ### Breaking changes
 
