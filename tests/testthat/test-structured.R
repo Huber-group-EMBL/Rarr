@@ -57,6 +57,11 @@ test_that("v3 structured data types", {
     package = "Rarr"
   )
 
+  expect_identical(
+    .read_array_metadata(v3_struct_file)$fill_value,
+    list(x = 0L, y = 0)
+  )
+
   expect_silent(
     res <- read_zarr_array(v3_struct_file)
   )
