@@ -2,7 +2,7 @@
 
 When reading a Zarr array using
 [`read_zarr_array()`](https://huber-group-embl.github.io/Rarr/reference/read_zarr_array.md)
-it is necessary to know it's shape and size. `zarr_overview()` can be
+it is necessary to know its shape and size. `zarr_overview()` can be
 used to get a quick overview of the array shape and contents, based on
 the `.zarray` (Zarr v2) or `zarr.json` (Zarr v3) metadata file each
 array contains.

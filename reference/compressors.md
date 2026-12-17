@@ -40,9 +40,9 @@ use_zstd(level = 0L)
 
   An integer from 0 to 9 which controls the speed and level of
   compression. A level of 1 is the fastest compression method and
-  produces the least compressions, while 9 is slowest and produces the
-  most compression. Compression is turned off completely when level
-  is 0. Defaults to 5.
+  produces the largest output, while 9 is slowest and produces the
+  smallest output. Compression is turned off completely when level is 0.
+  Defaults to 5.
 
 - shuffle:
 
@@ -67,8 +67,8 @@ use_zstd(level = 0L)
   Specify the compression level to use. The range of possible values is
   dependant on the compression tool being used. For example, for
   `use_zlib()` this argument can be between 1 & 9, while for
-  `use_zstd()`the valid range is 0 (default; level chosen automatically)
-  to 22.
+  `use_zstd()` the valid range is 0 (default; level chosen
+  automatically) to 22.
 
 ## Value
 

@@ -1,4 +1,4 @@
-# Rarr: A Simple and Performant Native R Reader & Writer for Zarr Arrays
+# Rarr: A Simple and Performant Native R Reader & Writer for Zarr v2 & v3 Arrays
 
 The Zarr specification defines a format for chunked, compressed,
 N-dimensional arrays. Its design allows efficient access to subsets of

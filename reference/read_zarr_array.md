@@ -22,7 +22,7 @@ read_zarr_array(zarr_array_path, index, s3_client = NULL)
   array. Each entry in the list provides the indices in that dimension
   that should be read from the array. Setting a list entry to `NULL`
   will read everything in the associated dimension. If this argument is
-  missing the entirety of the the Zarr array will be read.
+  missing the entirety of the Zarr array will be read.
 
 - s3_client:
 
