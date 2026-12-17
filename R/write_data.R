@@ -663,10 +663,7 @@ update_zarr_array <- function(zarr_array_path, x, index) {
   order <- metadata$order %||% "C"
   if (order == "C") {
     # No need to restore dimensions are we'll flatten it just after.
-    input_chunk <- codec_transpose_encode(
-      input_chunk,
-      order = seq.int(to = 0L, by = -1L, length.out = length(dim(input_chunk)))
-    )
+    input_chunk <- aperm(input_chunk)
   }
 
   # Array to bytes codec. No loop because only one can exist.
