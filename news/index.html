@@ -72,6 +72,8 @@
 <li>
 <code><a href="../reference/write_zarr_array.html">write_zarr_array()</a></code> no longer warns when writing an empty integer array.</li>
 <li>Encoding chunks with the blosc codec no longer produces uncompressed chunks in rare edge cases where compression would result in larger data size. This could cause inconsistency across chunks and a mismatch between what the zarr metadata states and how the chunks are actually encoded.</li>
+<li>
+<code>NA</code> fill values no longer silently and accidentally coerce the final array to the wrong type in <code><a href="../reference/read_zarr_array.html">read_zarr_array()</a></code>. Some related warnings has been resolved as well. Thanks to a report and initial patch from Hervé Pagès.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="build-changes-2-3">Build changes<a class="anchor" aria-label="anchor" href="#build-changes-2-3"></a></h3>
