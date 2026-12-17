@@ -49,8 +49,9 @@
   return(x)
 }
 
-.guess_int_size <- function(x, data_type, zarr_version) {
-  if (anyNA(x)) {
+.guess_int_size <- function(x, data_type, fill_value, zarr_version) {
+  # anyNA() works on NULL fill value as well
+  if (anyNA(x) || anyNA(fill_value)) {
     # Lower bitsize types cannot represent NA values.
     return("<i4")
   }
@@ -61,6 +62,9 @@
   # FIXME: potential optimization, avoid checking for overflow later if we used this function.
   max_value <- as.numeric(max(x, na.rm = TRUE))
   min_value <- as.numeric(min(x, na.rm = TRUE))
+
+  max_value <- max(c(max_value, as.numeric(fill_value)))
+  min_value <- min(c(min_value, as.numeric(fill_value)))
 
   # We could enable lower bitsize ints but we gain little since:
   # - they are encoded as int8 unless packbits is used

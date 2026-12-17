@@ -342,7 +342,12 @@ write_zarr_array <- function(
       1L
   }
   if (data_type == "integer") {
-    data_type <- .guess_int_size(x, data_type, zarr_version = zarr_version)
+    data_type <- .guess_int_size(
+      x,
+      data_type,
+      fill_value = fill_value,
+      zarr_version = zarr_version
+    )
   }
 
   path <- create_empty_zarr_array(
