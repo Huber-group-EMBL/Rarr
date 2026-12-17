@@ -65,6 +65,7 @@
   return(is_present)
 }
 
+# Used in spatialdataR
 .store_check_folder_exist <- function(
   zarr_array_path,
   folders,

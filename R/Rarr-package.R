@@ -43,15 +43,7 @@ has_zstd <- function() {
   return(FALSE)
 }
 
-# Backport from R 4.7.0
-Partial <- function(f, ...) {
-  f <- match.fun(f)
-  args <- list(...)
-  function(...) {
-    do.call(f, c(args, list(...)))
-  }
-}
-
+# Inspired from tools::Partial() in recent R versions
 Partial_with_splicing <- function(f, ...) {
   f <- match.fun(f)
   args <- rlang::list2(...)
