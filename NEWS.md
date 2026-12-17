@@ -51,6 +51,9 @@
   in rare edge cases where compression would result in larger data size. This
   could cause inconsistency across chunks and a mismatch between what the zarr
   metadata states and how the chunks are actually encoded.
+* `NA` fill values no longer silently and accidentally coerce the final array
+  to the wrong type in `read_zarr_array()`. Some related warnings has been 
+  resolved as well. Thanks to a report and initial patch from Hervé Pagès.
 
 ## Build changes
 
