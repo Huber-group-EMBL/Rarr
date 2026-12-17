@@ -136,8 +136,6 @@
   }
 
   double_types <- c("<f4", "<f8")
-  # FIXME: the spec only defines this for floats but surely it makes
-  # sense to also apply it to int and uint?
   if (is.na(fill_value) && data_type %in% double_types) {
     float_size <- switch(
       data_type,
