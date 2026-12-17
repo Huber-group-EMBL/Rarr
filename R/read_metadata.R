@@ -445,11 +445,11 @@ zarr_overview <- function(
   if (is.na(wanted_type)) {
     return(fill_value)
   }
-  if (wanted_type %in% c("integer", "double") &&
-      is.character(fill_value) && startsWith(fill_value, "0x"))
-  {
-    ## Note that the spec only defines this for floats but surely it makes
-    ## sense to also apply it to int and uint.
+  if (
+    wanted_type == "double" &&
+      is.character(fill_value) &&
+      startsWith(fill_value, "0x")
+  ) {
     hex_clean <- sub("^0x", "", fill_value)
     byte_pairs <- paste0(
       "0x",
