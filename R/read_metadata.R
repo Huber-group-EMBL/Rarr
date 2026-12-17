@@ -409,17 +409,19 @@ zarr_overview <- function(
   if (length(datatype$base_type) > 1L) {
     if (data_type$name == "struct") {
       return(mapply(
-        function(fill, bt, endian, nbytes) {
+        function(fill, bt, endian, nbytes, dt_v3) {
           .update_fill_value(
             fill,
             list(base_type = bt, endian = endian, nbytes = nbytes),
-            data_type = data_type
+            data_type = dt_v3$data_type
           )
         },
         fill_value,
         datatype$base_type,
         datatype$endian,
-        datatype$nbytes
+        datatype$nbytes,
+        data_type$configuration$fields,
+        SIMPLIFY = FALSE
       ))
     }
     if (data_type$name == "structured") {
