@@ -201,6 +201,29 @@ codec_sharding_indexed_decode <- function(
   return(shard)
 }
 
+codec_numcodecs.pcodec_validate <- function(...) {
+  if (!requireNamespace("pcor", quietly = TRUE)) {
+    stop(
+      "The 'pcor' package is required for the pcodec codec.",
+      call. = FALSE
+    )
+  }
+}
+
+codec_numcodecs.pcodec_encode <- function(input, ...) {
+  stop(
+    "The pcodec codec has no specification for encoding in Zarr v3, ",
+    "so writing is not supported.",
+    call. = FALSE
+  )
+}
+
+codec_numcodecs.pcodec_decode <- function(input, outer_chunk_dim, ...) {
+  res <- pcor::pco_decompress(input, n = prod(outer_chunk_dim))
+  dim(res) <- outer_chunk_dim
+  return(res)
+}
+
 codec_packbits_validate <- function(
   padding_encoding = c("none", "first_byte", "last_byte"),
   first_bit = 0L,

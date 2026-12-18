@@ -37,12 +37,15 @@ Suggests:
     BiocStyle,
     digest,
     knitr,
+    pcor,
     progressr,
     rmarkdown,
     testthat (>= 3.0.0),
     withr
 VignetteBuilder:
     knitr
+Remotes:
+    Bisaloo/pcor
 biocViews: DataImport
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)

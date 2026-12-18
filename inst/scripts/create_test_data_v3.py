@@ -330,3 +330,15 @@ z = zarr.create_array(
     compressors=None
 )
 z[:] = [True, False, True, False, False, False, True, False, True, False]
+
+# pcodec
+z = zarr.create_array(
+    'inst/extdata/zarr_examples/array-bytes-codecs/pcodec/uint16_numcodecs_pcodec.zarr',
+    shape=(20,),
+    chunks=(5,),
+    dtype='u2',
+    serializer=zarr.codecs.PCodec(),
+    overwrite=True,
+    compressors=None
+)
+z[:] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
