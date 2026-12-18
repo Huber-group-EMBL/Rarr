@@ -143,6 +143,9 @@ codec_reshape_decode <- function(array, shape) {
 }
 
 codec_scale_offset_encode <- function(array, scale = 1L, offset = 0L) {
+  # The problem is to ensure we don't write values that would exceed the range
+  # of the target data type or produce non-integer results for integer arrays.
+  # In other words, we need to know the target datatype when getting here.
   stop(
     "The scale-offset codec is not yet implemented for encoding.\n",
     "Please open an issue at ",
@@ -150,9 +153,6 @@ codec_scale_offset_encode <- function(array, scale = 1L, offset = 0L) {
     "to request this feature.",
     call. = FALSE
   )
-  # The problem is to ensure we don't write values that would exceed the range
-  # of the target data type or produce non-integer results for integer arrays.
-  # In other words, we need to know the target datatype when getting here.
 }
 
 codec_scale_offset_decode <- function(array, scale = 1L, offset = 0L) {
