@@ -30,6 +30,11 @@ write_zarr_group(
   already exists, the version will be inferred from the file. Otherwise,
   the default is `3`.
 
+## Value
+
+Invisibly returns `NULL`. This function is used for its side effect of
+creating the specified Zarr group.
+
 ## Details
 
 Nested groups are created recursively. For example, if
