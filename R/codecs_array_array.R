@@ -142,6 +142,33 @@ codec_reshape_decode <- function(array, shape) {
   return(array)
 }
 
+codec_scale_offset_encode <- function(array, scale = 1L, offset = 0L) {
+  stop(
+    "The scale-offset codec is not yet implemented for encoding.\n",
+    "Please open an issue at ",
+    "https://github.com/Huber-group-EMBL/Rarr/issues ",
+    "to request this feature.",
+    call. = FALSE
+  )
+  # The problem is to ensure we don't write values that would exceed the range
+  # of the target data type or produce non-integer results for integer arrays.
+  # In other words, we need to know the target datatype when getting here.
+}
+
+codec_scale_offset_decode <- function(array, scale = 1L, offset = 0L) {
+  # zarr-python at least (what about others??) refuses to write a value that
+  # exceeds the possible range, or a value that would produce non-integer
+  # results, for integer arrays.
+  res <- (array / scale) + offset
+  if (is.integer(array) && max(res) <= .Machine$integer.max) {
+    # The division converts to double, even if the result is an integer value.
+    # FIXME: Also coerce to integer if array was an out of bounds "integer"
+    # array stored as double which is now back into integer range?
+    type(res) <- "integer"
+  }
+  return(res)
+}
+
 # The following are not actual array-array codecs, but they could be in the
 # future.
 # For now, they can at least be re-used across places

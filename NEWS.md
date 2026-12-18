@@ -19,6 +19,8 @@
   `update_zarr_array()`) is now possible.
 * Structured data types now return names for each list-element when they are 
   provided.
+* Reading arrays encoded with the v3 `scale_offset` codec is now supported.
+  Writing with the `scale_offset` codec is not supported yet.
 
 ## Breaking changes
 
