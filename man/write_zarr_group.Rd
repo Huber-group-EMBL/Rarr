@@ -21,6 +21,10 @@ group to create. If \code{""}, the root group will be created.}
 metadata file already exists, the version will be inferred from the file.
 Otherwise, the default is \code{3}.}
 }
+\value{
+Invisibly returns \code{NULL}. This function is used for its side effect
+of creating the specified Zarr group.
+}
 \description{
 Initialize a Zarr group
 }
