@@ -10,6 +10,9 @@
 #'   the entirety of the Zarr array will be read.
 #' @param s3_client Object created by [paws.storage::s3()]. Only required for a
 #'   file on S3. Leave as `NULL` for a file on local storage.
+#' @param store An `IcechunkStore` or an `IcechunkSession` from the
+#'   [icechunk](https://github.com/earth-mover/icechunk) package, or `NULL`
+#'   (the default). When provided, the array is read from the store.
 #'
 #' @returns An array with the same number of dimensions as the input array. The
 #'   extent of each dimension will correspond to the length of the values
@@ -46,14 +49,21 @@
 #' }
 #'
 #' @export
-read_zarr_array <- function(zarr_array_path, index, s3_client = NULL) {
-  zarr_array_path <- .normalize_array_path(zarr_array_path)
-  ## determine if this is a local or S3 array
-  s3_client <- s3_client %||% .create_s3_client(path = zarr_array_path)
+read_zarr_array <- function(
+  zarr_array_path,
+  index,
+  s3_client = NULL,
+  store = NULL
+) {
+  args <- .prepare_store_or_path(zarr_array_path, s3_client, store)
+  zarr_array_path <- args$path
+  s3_client <- args$s3_client
+  store <- args$store
 
   metadata <- .read_array_metadata(
     zarr_array_path,
-    s3_client = s3_client
+    s3_client = s3_client,
+    store = store
   )
 
   if (metadata$node_type == "group") {
@@ -75,7 +85,7 @@ read_zarr_array <- function(zarr_array_path, index, s3_client = NULL) {
     operation = "decode"
   )
 
-  res <- read_data(zarr_array_path, s3_client, index, metadata)
+  res <- read_data(zarr_array_path, s3_client, index, metadata, store = store)
 
   if (!is.null(metadata$dimension_names)) {
     dimnames(res) <- setNames(
@@ -92,7 +102,8 @@ read_data <- function(
   zarr_array_path,
   s3_client,
   index,
-  metadata
+  metadata,
+  store = NULL
 ) {
   if (!is.null(s3_client)) {
     parsed_s3_url <- parse_s3_path(zarr_array_path)
@@ -127,7 +138,12 @@ read_data <- function(
   chunk_names <- names(chunk_positions)
 
   ## Vectorized check for chunk existence
-  chunk_exists <- .store_check_exist(zarr_array_path, chunk_names, s3_client)
+  chunk_exists <- .store_check_exist(
+    zarr_array_path,
+    chunk_names,
+    s3_client,
+    store
+  )
 
   existing_chunks <- chunk_names[chunk_exists]
 
@@ -135,7 +151,12 @@ read_data <- function(
   # https://github.com/Huber-group-EMBL/Rarr/issues/112
   chunk_paths <- paste0(root, existing_chunks, recycle0 = TRUE)
 
-  chunk_sizes <- .store_get_size(zarr_array_path, existing_chunks, s3_client)
+  chunk_sizes <- .store_get_size(
+    zarr_array_path,
+    existing_chunks,
+    s3_client,
+    store
+  )
 
   if (length(chunk_names) == 1L && chunk_exists) {
     # If a single chunk is requested, we can directly return it.
@@ -149,7 +170,8 @@ read_data <- function(
       s3_client = s3_client,
       s3_bucket = bucket,
       chunk_positions = chunk_positions,
-      chunk_size = chunk_sizes[1L]
+      chunk_size = chunk_sizes[1L],
+      store = store
     ))
   }
 
@@ -183,7 +205,8 @@ read_data <- function(
           s3_client = s3_client,
           s3_bucket = bucket,
           chunk_positions = chunk_positions,
-          chunk_size = chunk_sizes[i]
+          chunk_size = chunk_sizes[i],
+          store = store
         )
         index_in_result <- chunk_and_idx[[2L]]
         rlang::inject(output[!!!index_in_result] <- chunk_and_idx[[1L]]) # nolint: implicit_assignment_linter.
@@ -218,7 +241,8 @@ read_data <- function(
   s3_client,
   s3_bucket,
   chunk_positions,
-  chunk_size
+  chunk_size,
+  store = NULL
 ) {
   ## find elements to select from the chunk and what in the output we replace
   # FIXME: avoid copying chunk_info. Pass only the relevant indexed element.
@@ -233,7 +257,8 @@ read_data <- function(
     path = current_chunk_path,
     s3_client = s3_client,
     s3_bucket = s3_bucket,
-    length = chunk_size
+    length = chunk_size,
+    store = store
   )
 
   ## read this chunk

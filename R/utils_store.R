@@ -39,13 +39,105 @@
   return(path)
 }
 
+#' Normalize a Zarr node path relative to a store root
+#'
+#' For arrays accessed through a store (e.g. an icechunk repository), the
+#' path is relative to the store root and is not a location on the file
+#' system. Only the leading and trailing slashes are removed and consecutive
+#' slashes are collapsed. The result is a key prefix ending in "/" (or ""
+#' for the store root), mirroring [.normalize_array_path()] so that keys
+#' within the node can be joined with `paste0()`.
+#'
+#' @param path Character vector of length 1 giving the node path to be
+#'   normalised.
+#'
+#' @returns A character vector of length 1 containing the normalised path,
+#'   i.e. a key prefix ending in "/" ("" for the store root).
+#'
+#' @keywords internal
+.normalize_node_path <- function(path) {
+  if (!is.character(path) || length(path) != 1L) {
+    stop("`path` must be a character vector of length 1.", call. = FALSE)
+  }
+  path <- sub("^/+", "", path)
+  path <- gsub("/+", "/", path, fixed = TRUE)
+  path <- sub("/+$", "", path)
+  if (nzchar(path)) {
+    path <- paste0(path, "/")
+  }
+  return(path)
+}
+
+#' Coerce and validate the `store` argument
+#'
+#' Accepts an `IcechunkStore` or an `IcechunkSession` (in which case its
+#' `$store` is used). The `icechunk` package is only a Suggest, so the
+#' class names are checked dynamically.
+#'
+#' @param store An `IcechunkStore` or `IcechunkSession` produced by the
+#'   icechunk package, or `NULL`.
+#' @param s3_client An S3 client produced by [paws.storage::s3()] for the
+#'   same array, or `NULL`.
+#'
+#' @returns The coerced store, or `NULL` if no store was provided.
+#'
+#' @keywords internal
+.check_store <- function(store, s3_client = NULL) {
+  if (is.null(store)) {
+    return(NULL)
+  }
+  if (inherits(store, "IcechunkSession")) {
+    store <- store$store
+  }
+  if (!inherits(store, "IcechunkStore")) {
+    stop(
+      "`store` must be an `IcechunkStore` or an `IcechunkSession` ",
+      "from the icechunk package.",
+      call. = FALSE
+    )
+  }
+  return(store)
+}
+
+# Prepare a zarr path for reading, either from a store or from the file
+# system / S3. With a store, the path is a node path relative to the store
+# root, not a location on the file system.
+.prepare_store_or_path <- function(zarr_path, s3_client = NULL, store = NULL) {
+  store <- .check_store(store)
+  if (!is.null(store) && !is.null(s3_client)) {
+    stop(
+      "Provide either `s3_client` or `store`, not both.",
+      call. = FALSE
+    )
+  }
+  if (!is.null(store)) {
+    zarr_path <- .normalize_node_path(zarr_path)
+    s3_client <- NULL
+  } else {
+    zarr_path <- .normalize_array_path(zarr_path)
+    ## determine if this is a local or S3 array
+    s3_client <- s3_client %||% .create_s3_client(path = zarr_path)
+  }
+  return(list(path = zarr_path, s3_client = s3_client, store = store))
+}
+
 #' @importFrom stats setNames
 .store_check_exist <- function(
   zarr_array_path,
   files,
-  s3_client = NULL
+  s3_client = NULL,
+  store = NULL
 ) {
-  if (is.null(s3_client)) {
+  if (!is.null(store)) {
+    is_present <- setNames(
+      vapply(
+        files,
+        FUN = function(f) store$exists(paste0(zarr_array_path, f)),
+        FUN.VALUE = logical(1L)
+      ),
+      files
+    )
+  } else if (is.null(s3_client)) {
     is_present <- setNames(
       file.exists(paste0(zarr_array_path, files, recycle0 = TRUE)),
       files
@@ -121,8 +213,12 @@
   path,
   s3_client = NULL,
   s3_bucket = NULL,
-  length = NULL
+  length = NULL,
+  store = NULL
 ) {
+  if (!is.null(store)) {
+    return(store$get(path))
+  }
   if (is.null(s3_client)) {
     # It's faster to calculate the theoretical max chunk size from the
     # data type and chunk dims but it can fail in some pathological cases where
@@ -137,7 +233,14 @@
   }
 }
 
-.store_get_size <- function(path, files, s3_client = NULL) {
+.store_get_size <- function(path, files, s3_client = NULL, store = NULL) {
+  if (!is.null(store)) {
+    return(vapply(
+      files,
+      FUN = function(f) store$getsize(paste0(path, f)),
+      FUN.VALUE = numeric(1L)
+    ))
+  }
   if (is.null(s3_client)) {
     file.info(paste0(path, files), extra_cols = FALSE)$size
   } else {
@@ -145,11 +248,15 @@
   }
 }
 
-#' Read a JSON file from local disk or S3
+#' Read a JSON file from local disk, S3, or a store
 #'
-#' @param path Full path (local or S3) to a JSON file.
+#' @param path Full path (local, S3, or relative to the store root) to a
+#'   JSON file.
 #' @param s3_client An S3 client produced by [paws.storage::s3()], or `NULL`
 #'   for local files.
+#' @param store An [IcechunkStore][icechunk::IcechunkStore] (or an
+#'   [IcechunkSession][icechunk::IcechunkSession]), or `NULL`. When provided,
+#'   `path` is interpreted as a key relative to the store root.
 #'
 #' @returns A list as returned by [jsonlite::read_json()] /
 #'   [jsonlite::fromJSON()].
@@ -157,7 +264,13 @@
 #' @importFrom jsonlite read_json fromJSON
 #'
 #' @keywords internal
-.read_json_file <- function(path, s3_client = NULL) {
+.read_json_file <- function(path, s3_client = NULL, store = NULL) {
+  if (!is.null(store)) {
+    raw <- .store_get_bytes(path, store = store)
+    # simplifyVector = FALSE is used for consistency with read_json(),
+    # used on local files.
+    return(fromJSON(rawToChar(raw), simplifyVector = FALSE))
+  }
   if (!is.null(s3_client)) {
     parsed_url <- parse_s3_path(path)
     s3_object <- s3_client$get_object(
