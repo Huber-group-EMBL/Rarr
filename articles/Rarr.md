@@ -390,7 +390,7 @@ contents is as expected.
 
 ### Session info
 
-    ## R Under development (unstable) (2026-12-15 r91103)
+    ## R Under development (unstable) (2026-12-17 r91109)
     ## Platform: x86_64-pc-linux-gnu
     ## Running under: Ubuntu 26.04.1 LTS
     ## 
@@ -414,7 +414,7 @@ contents is as expected.
     ## [1] progressr_1.1.0  Rarr_2.3.18      BiocStyle_2.42.0
     ## 
     ## loaded via a namespace (and not attached):
-    ##  [1] Matrix_1.7-7        jsonlite_2.0.0      crayon_1.5.3       
+    ##  [1] Matrix_1.7-8        jsonlite_2.0.0      crayon_1.5.3       
     ##  [4] compiler_4.7.0      BiocManager_1.30.27 Rcpp_1.1.2         
     ##  [7] jquerylib_0.1.4     systemfonts_1.3.6   IRanges_2.48.0     
     ## [10] textshaping_1.1.0   yaml_2.3.12         fastmap_1.2.0      
