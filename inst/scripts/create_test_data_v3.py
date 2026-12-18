@@ -330,3 +330,14 @@ z = zarr.create_array(
     compressors=None
 )
 z[:] = [True, False, True, False, False, False, True, False, True, False]
+
+# scale_offset
+z = zarr.create_array(
+    'inst/extdata/zarr_examples/array-array-codecs/scale_offset_v3.zarr',
+    shape=(10,),
+    chunks=(5,),
+    dtype='i4',
+    filters=[zarr.codecs.ScaleOffset(scale=2, offset=3)],
+    overwrite=True
+)
+z[:] = np.arange(10)
