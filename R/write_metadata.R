@@ -360,6 +360,9 @@ zarr_consolidate_metadata <- function(
 #'   metadata file already exists, the version will be inferred from the file.
 #'   Otherwise, the default is `3`.
 #'
+#' @returns Invisibly returns `NULL`. This function is used for its side effect
+#'   of creating the specified Zarr group.
+#'
 #' @details Nested groups are created recursively. For example, if
 #'   `group = "foo/bar"`, then the group `foo` will be created first,
 #'   followed by the group `bar` inside of it.
