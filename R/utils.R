@@ -164,7 +164,9 @@ check_index <- function(index, metadata) {
       "float16" = "double",
       "float32" = "double",
       "float64" = "double",
-      "string" = "character"
+      "string" = "character",
+      # We should never reach this
+      stop("Unknown data type: ", data_type, call. = FALSE)
     )
   }
   return(mode)
