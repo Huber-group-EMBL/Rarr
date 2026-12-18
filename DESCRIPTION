@@ -38,6 +38,7 @@ Suggests:
     digest,
     knitr,
     progressr,
+    reticulate,
     rmarkdown,
     testthat (>= 3.0.0),
     withr
