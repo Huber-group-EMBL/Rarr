@@ -344,7 +344,6 @@ write_zarr_array <- function(
   if (data_type == "integer") {
     data_type <- .guess_int_size(
       x,
-      data_type,
       fill_value = fill_value,
       zarr_version = zarr_version
     )

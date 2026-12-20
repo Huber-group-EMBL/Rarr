@@ -49,7 +49,7 @@
   return(x)
 }
 
-.guess_int_size <- function(x, data_type, fill_value, zarr_version) {
+.guess_int_size <- function(x, fill_value, zarr_version) {
   # anyNA() works on NULL fill value as well
   if (anyNA(x) || anyNA(fill_value)) {
     # Lower bitsize types cannot represent NA values.
