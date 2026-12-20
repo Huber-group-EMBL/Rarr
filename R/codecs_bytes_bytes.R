@@ -77,7 +77,6 @@ codec_lzma_encode <- function(bytes, ...) {
   )
 }
 
-#' @importFrom utils tail
 codec_lz4_decode <- function(bytes, ...) {
   # numcodecs docs says:
   # The compressed output includes a 4-byte header storing the original size

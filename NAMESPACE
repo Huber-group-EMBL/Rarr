@@ -35,8 +35,5 @@ importFrom(jsonlite,
 importFrom(paws.storage,s3)
 importFrom(rlang,is_integerish)
 importFrom(stats,setNames)
-importFrom(utils,
-  modifyList,
-  tail
-)
+importFrom(utils,modifyList)
 useDynLib(Rarr)
