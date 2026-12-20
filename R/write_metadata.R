@@ -191,7 +191,7 @@ write_zarr_attributes <- function(
       )
     }
     # FIXME: we really want a partial write to the json file
-    metadata <- read_json(file.path(zarr_path, "zarr.json"))
+    metadata <- .read_json_file(file.path(zarr_path, "zarr.json"))
     metadata$attributes <- new.zattrs
   }
   write_json(

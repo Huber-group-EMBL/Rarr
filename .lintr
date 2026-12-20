@@ -11,6 +11,8 @@ linters: all_linters(
         tail = "use direct indexing which is more memory efficient and faster",
         head = "use direct indexing which is more memory efficient and faster",
         Map = "use mapply(SIMPLIFY = FALSE) since Map() is a thin wrapper around it",
+        read_json = "use .read_json_file()",
+        fromJSON = "use .from_json_file()",
         mapply = NULL,
         library = NULL # too many false positive in too many files
       ),
