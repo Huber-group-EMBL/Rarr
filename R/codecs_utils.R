@@ -94,12 +94,7 @@
   if (codecs_names[[array_bytes_codecs]] == "sharding_indexed") {
     cfg <- codecs[[array_bytes_codecs]]$configuration
     inner_codecs <- cfg$codecs
-    inner_codecs <- inner_codecs |>
-      setNames(vapply(
-        inner_codecs,
-        function(x) x$name,
-        FUN.VALUE = character(1L)
-      ))
+    inner_codecs <- .set_codecs_names(inner_codecs)
     configured_inner_codecs <- .configure_codecs(
       inner_codecs,
       operation = operation
@@ -108,12 +103,7 @@
       array_bytes_codecs
     ]]$configuration$configured_inner_codecs <- configured_inner_codecs
     index_codecs <- cfg$index_codecs
-    index_codecs <- index_codecs |>
-      setNames(vapply(
-        index_codecs,
-        function(x) x$name,
-        FUN.VALUE = character(1L)
-      ))
+    index_codecs <- .set_codecs_names(index_codecs)
     configured_index_codecs <- .configure_codecs(
       index_codecs,
       operation = operation
@@ -189,4 +179,16 @@
       bytes_bytes = bytes_bytes_env
     )
   )
+}
+
+#' @importFrom stats setNames
+.set_codecs_names <- function(codecs) {
+  # We shouldn't have any case where x$name is NULL since the v3 spec states
+  # 'name' MUST be a plain string.
+  names(codecs) <- vapply(
+    codecs,
+    function(x) x$name,
+    character(1L)
+  )
+  return(codecs)
 }

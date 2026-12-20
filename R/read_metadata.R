@@ -161,11 +161,7 @@ zarr_overview <- function(
   }
   # FIXME: This is redundant with .read_array_metadata() but we didn't go
   # through it if we are dealing with consolidated metadata.
-  names(array_metadata$codecs) <- vapply(
-    array_metadata$codecs,
-    function(x) x$name,
-    character(1L)
-  )
+  array_metadata$codecs <- .set_codecs_names(array_metadata$codecs)
 
   chunk_shape <- unlist(array_metadata$chunk_grid$configuration$chunk_shape)
   data_shape <- unlist(array_metadata$shape)
@@ -347,13 +343,7 @@ zarr_overview <- function(
 .normalize_v3_metadata <- function(metadata) {
   metadata$datatype <- .parse_datatype_v3(metadata$data_type)
 
-  # We shouldn't have any case where x$name is NULL since the v3 spec states
-  # 'name' MUST be a plain string.
-  names(metadata$codecs) <- vapply(
-    metadata$codecs,
-    function(x) x$name,
-    character(1L)
-  )
+  metadata$codecs <- .set_codecs_names(metadata$codecs)
 
   # Legacy bytes-bytes codec. Now an array-bytes codec in v3.
   if (!is.null(metadata$codecs[["numcodecs.packbits"]])) {
