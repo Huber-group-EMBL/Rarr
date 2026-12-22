@@ -398,13 +398,11 @@ write_zarr_array <- function(
   ## iterate over each chunk
   ## Safe to parallelize because chunks are independent of each other
   res <- future.apply::future_mapply(
-    FUN = function(chunk_path, chunk_name, ...) {
-      p(sprintf("Writing chunk %s", chunk_name))
-      .write_chunk(chunk_path = chunk_path, chunk_name = chunk_name, ...)
-    },
+    FUN = .write_chunk_with_progress,
     chunk_paths,
     chunk_names,
     MoreArgs = list(
+      p = p,
       x = x,
       chunk_positions = chunk_positions,
       metadata = metadata
@@ -413,6 +411,12 @@ write_zarr_array <- function(
   )
 
   return(invisible(all(res)))
+}
+
+# Avoid capturing update_zarr_array()'s local environment in every future.
+.write_chunk_with_progress <- function(chunk_path, chunk_name, p, ...) {
+  p(sprintf("Writing chunk %s", chunk_name))
+  .write_chunk(chunk_path = chunk_path, chunk_name = chunk_name, ...)
 }
 
 .write_chunk <- function(chunk_path, chunk_name, x, chunk_positions, metadata) {
@@ -552,17 +556,11 @@ update_zarr_array <- function(zarr_array_path, x, index) {
   ## only update the chunks that need to be
   ## Safe to parallelize because chunks are independent of each other
   res <- future.apply::future_mapply(
-    FUN = function(chunk_name, chunk_exists, ...) {
-      p(sprintf("Updating chunk %s", chunk_name))
-      .update_chunk(
-        chunk_name = chunk_name,
-        chunk_exists = chunk_exists,
-        ...
-      )
-    },
+    FUN = .update_chunk_with_progress,
     chunk_name = chunk_names,
     chunk_exists = chunk_exists,
     MoreArgs = list(
+      p = p,
       x = x,
       chunk_positions = chunk_positions,
       zarr_array_path = zarr_array_path,
@@ -573,6 +571,16 @@ update_zarr_array <- function(zarr_array_path, x, index) {
   )
 
   return(invisible(all(res)))
+}
+
+# Avoid capturing update_zarr_array()'s local environment in every future.
+.update_chunk_with_progress <- function(chunk_name, chunk_exists, p, ...) {
+  p(sprintf("Updating chunk %s", chunk_name))
+  .update_chunk(
+    chunk_name = chunk_name,
+    chunk_exists = chunk_exists,
+    ...
+  )
 }
 
 .update_chunk <- function(
