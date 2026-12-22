@@ -18,9 +18,13 @@
 #'
 #' @param zarr_array_path A character vector of length 1.  This provides the
 #'   path to a Zarr array or group of arrays. This can either be on a local file
-#'   system or on S3 storage.
+#'   system or on S3 storage. When `store` is provided, this is the path of the
+#'   node relative to the store root, e.g. `"arr"` or `"group"`.
 #' @param s3_client A list representing an S3 client.  This should be produced
 #' by [paws.storage::s3()].
+#' @param store An `IcechunkStore` or an `IcechunkSession` from the
+#'   [icechunk](https://github.com/earth-mover/icechunk) package, or `NULL`
+#'   (the default). When provided, the metadata is read from the store.
 #' @param as_data_frame Logical determining whether the Zarr array details
 #'   should be printed to screen (`FALSE`) or returned as a `data.frame`
 #'   (`TRUE`) so they can be used computationally.
@@ -50,15 +54,19 @@
 zarr_overview <- function(
   zarr_array_path,
   s3_client = NULL,
+  store = NULL,
   as_data_frame = FALSE
 ) {
-  zarr_array_path <- .normalize_array_path(zarr_array_path)
-  s3_client <- s3_client %||% .create_s3_client(path = zarr_array_path)
+  args <- .prepare_store_or_path(zarr_array_path, s3_client, store)
+  zarr_array_path <- args$path
+  s3_client <- args$s3_client
+  store <- args$store
 
   exists_metadata <- .store_check_exist(
     zarr_array_path,
     files = c(METADATA_V2_FILES, METADATA_V3_FILES),
-    s3_client = s3_client
+    s3_client = s3_client,
+    store = store
   )
   if (exists_metadata[".zarray"]) {
     type <- "array"
@@ -67,7 +75,8 @@ zarr_overview <- function(
   } else if (exists_metadata["zarr.json"]) {
     type <- .read_json_file(
       paste0(zarr_array_path, "zarr.json"),
-      s3_client = s3_client
+      s3_client = s3_client,
+      store = store
     )$node_type
   } else {
     stop(
@@ -79,11 +88,13 @@ zarr_overview <- function(
   if (type == "group") {
     dot_zmeta <- read_zarr_consolidated_metadata(
       zarr_path = zarr_array_path,
-      s3_client = s3_client
+      s3_client = s3_client,
+      store = store
     )
     group_attrs <- read_zarr_attributes(
       zarr_path = zarr_array_path,
-      s3_client = s3_client
+      s3_client = s3_client,
+      store = store
     )
     is_array <- vapply(
       dot_zmeta,
@@ -127,16 +138,19 @@ zarr_overview <- function(
   } else {
     array_metadata <- .read_array_metadata(
       zarr_path = zarr_array_path,
-      s3_client = s3_client
+      s3_client = s3_client,
+      store = store
     )
     array_attrs <- read_zarr_attributes(
       zarr_path = zarr_array_path,
-      s3_client = s3_client
+      s3_client = s3_client,
+      store = store
     )
     res <- .rbind_array_metadata(
       array_name = basename(zarr_array_path),
       metadata = array_metadata,
-      zarr_array_path = dirname(zarr_array_path),
+      # sub() rather than dirname(), which returns "." for top-level node paths
+      zarr_array_path = sub("[^/]+/?$", "", zarr_array_path),
       has_attrs = length(array_attrs) > 0L
     )
     if (as_data_frame) {
@@ -177,7 +191,7 @@ zarr_overview <- function(
   endianness <- codecs[["bytes"]][["configuration"]][["endian"]]
 
   res <- data.frame(
-    path = paste0(.normalize_array_path(zarr_array_path), array_name),
+    path = paste0(zarr_array_path, array_name),
     zarr_format = array_metadata$zarr_format,
     data_type = if (is.list(array_metadata$data_type)) {
       array_metadata$data_type$name
@@ -253,17 +267,26 @@ zarr_overview <- function(
 #'   system or on S3 storage.
 #' @param s3_client A list representing an S3 client.  This should be produced
 #' by [paws.storage::s3()].
+#' @param store An `IcechunkStore` or an `IcechunkSession` from the
+#'   [icechunk](https://github.com/earth-mover/icechunk) package, or `NULL`
+#'   (the default). When provided, the metadata is read from the store.
 #'
 #' @returns A list containing the array metadata
 #'
 #' @importFrom grumpy parse_npy_datatype
 #'
 #' @keywords internal
-.read_array_metadata <- function(zarr_path, s3_client = NULL) {
-  zarr_path <- .normalize_array_path(zarr_path)
-
+.read_array_metadata <- function(zarr_path, s3_client = NULL, store = NULL) {
+  if (is.null(store)) {
+    zarr_path <- .normalize_array_path(zarr_path)
+  }
   metadata_file <- c(".zarray", "zarr.json") |>
-    .store_check_exist(zarr_path, files = _, s3_client = s3_client)
+    .store_check_exist(
+      zarr_path,
+      files = _,
+      s3_client = s3_client,
+      store = store
+    )
 
   if (metadata_file[".zarray"] && metadata_file["zarr.json"]) {
     stop(
@@ -286,7 +309,7 @@ zarr_overview <- function(
 
   metadata_path <- paste0(zarr_path, names(metadata_file)[metadata_file])
 
-  metadata <- .read_json_file(metadata_path, s3_client)
+  metadata <- .read_json_file(metadata_path, s3_client, store = store)
 
   if (metadata$zarr_format == 2L) {
     ## if we do this here, we save many repeated calls to .parse_npy_datatype
@@ -514,13 +537,33 @@ zarr_overview <- function(
 read_zarr_consolidated_metadata <- function(
   zarr_path,
   consolidate = c("never", "missing", "always"),
-  s3_client = NULL
+  s3_client = NULL,
+  store = NULL
 ) {
   consolidate <- match.arg(consolidate)
-  zarr_path <- .normalize_array_path(zarr_path)
-  s3_client <- s3_client %||% .create_s3_client(zarr_path)
+  args <- .prepare_store_or_path(zarr_path, s3_client, store)
+  zarr_path <- args$path
+  s3_client <- args$s3_client
+  store <- args$store
 
-  if (consolidate == "always") {
+  if (!is.null(store)) {
+    ## Regenerating consolidated metadata requires listing and possibly
+    ## writing to the store, which is not supported yet.
+    if (consolidate != "never") {
+      stop(
+        "Regenerating the consolidated metadata (consolidate = '",
+        consolidate,
+        "') is not supported when reading from a store. ",
+        "Use consolidate = 'never' instead.",
+        call. = FALSE
+      )
+    }
+    zmeta_path <- paste0(zarr_path, "zarr.json")
+    if (!.store_check_exist(zarr_path, "zarr.json", store = store)) {
+      return(NULL)
+    }
+    zmeta <- .read_json_file(zmeta_path, store = store)
+  } else if (consolidate == "always") {
     zmeta <- zarr_consolidate_metadata(
       zarr_path,
       s3_client = s3_client,
@@ -606,17 +649,20 @@ read_zarr_consolidated_metadata <- function(
 read_zarr_attributes <- function(
   zarr_path,
   s3_client = NULL,
+  store = NULL,
   missing = c("ignore", "warning", "error")
 ) {
   missing <- match.arg(missing)
-  zarr_path <- .normalize_array_path(zarr_path)
-  ## determine if this is a local or S3 array
-  s3_client <- s3_client %||% .create_s3_client(path = zarr_path)
+  args <- .prepare_store_or_path(zarr_path, s3_client, store)
+  zarr_path <- args$path
+  s3_client <- args$s3_client
+  store <- args$store
 
   exists_attribute_files <- .store_check_exist(
     zarr_path,
     c(".zattrs", "zarr.json"),
-    s3_client
+    s3_client,
+    store
   )
 
   if (!any(exists_attribute_files)) {
@@ -646,7 +692,7 @@ read_zarr_attributes <- function(
     attribute_file
   )
 
-  zattrs <- .read_json_file(attribute_path, s3_client)
+  zattrs <- .read_json_file(attribute_path, s3_client, store = store)
 
   if (attribute_file == "zarr.json") {
     zattrs <- zattrs[["attributes"]]
