@@ -389,6 +389,11 @@ write_zarr_array <- function(
   ## precompute, for each chunk, the positions in `index` that belong to it
   chunk_positions <- .chunk_positions_by_chunk(index, metadata, chunk_dim)
   chunk_names <- names(chunk_positions)
+  chunk_info <- unname(mget(
+    chunk_names,
+    envir = chunk_positions,
+    inherits = FALSE
+  ))
   chunk_paths <- paste0(path, chunk_names)
 
   p <- .setup_progressor(steps = length(chunk_names))
@@ -396,15 +401,20 @@ write_zarr_array <- function(
   ## iterate over each chunk
   ## TODO: maybe this can be done in parallel with bpmapply() ?
   res <- mapply(
-    FUN = function(chunk_path, chunk_name, ...) {
+    FUN = function(chunk_path, chunk_name, chunk_info, ...) {
       p(sprintf("Writing chunk %s", chunk_name))
-      .write_chunk(chunk_path = chunk_path, chunk_name = chunk_name, ...)
+      .write_chunk(
+        chunk_path = chunk_path,
+        chunk_name = chunk_name,
+        chunk_info = chunk_info,
+        ...
+      )
     },
     chunk_path = chunk_paths,
     chunk_name = chunk_names,
+    chunk_info = chunk_info,
     MoreArgs = list(
       x = x,
-      chunk_positions = chunk_positions,
       metadata = metadata
     )
   )
@@ -412,10 +422,9 @@ write_zarr_array <- function(
   return(invisible(all(res)))
 }
 
-.write_chunk <- function(chunk_path, chunk_name, x, chunk_positions, metadata) {
+.write_chunk <- function(chunk_path, chunk_name, x, chunk_info, metadata) {
   chunk_dim <- unlist(metadata$chunk_grid$configuration$chunk_shape)
 
-  chunk_info <- chunk_positions[[chunk_name]]
   idx_in_array <- chunk_info$positions
   idx_in_chunk <- chunk_info$index_in_chunk
   full_chunk <- chunk_info$full_chunk

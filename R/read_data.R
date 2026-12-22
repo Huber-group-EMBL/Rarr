@@ -182,7 +182,7 @@ read_data <- function(
           chunk_dim = chunk_dim,
           s3_client = s3_client,
           s3_bucket = bucket,
-          chunk_positions = chunk_positions,
+          chunk_info = chunk_positions[[existing_chunks[i]]],
           chunk_size = chunk_sizes[i]
         )
         index_in_result <- chunk_and_idx[[2L]]
@@ -217,12 +217,10 @@ read_data <- function(
   chunk_dim,
   s3_client,
   s3_bucket,
-  chunk_positions,
+  chunk_info,
   chunk_size
 ) {
   ## find elements to select from the chunk and what in the output we replace
-  # FIXME: avoid copying chunk_info. Pass only the relevant indexed element.
-  chunk_info <- chunk_positions[[chunk_name]]
   index_in_result <- chunk_info$positions
   index_in_chunk <- chunk_info$index_in_chunk
   full_chunk <- chunk_info$full_chunk
