@@ -388,9 +388,14 @@ write_zarr_array <- function(
   index <- lapply(dim(x), seq_len)
 
   ## precompute, for each chunk, the positions in `index` that belong to it
-  chunk_positions <- .chunk_positions_by_chunk(index, metadata, chunk_dim) |>
-    mori::share()
+  chunk_positions <- .chunk_positions_by_chunk(index, metadata, chunk_dim)
   chunk_names <- names(chunk_positions)
+  # Convert to a list so future_mapply() passes each chunk only its own positions.
+  chunk_info <- unname(mget(
+    chunk_names,
+    envir = chunk_positions,
+    inherits = FALSE
+  ))
   chunk_paths <- paste0(path, chunk_names)
 
   p <- .setup_progressor(steps = length(chunk_names))
@@ -401,10 +406,10 @@ write_zarr_array <- function(
     FUN = .write_chunk_with_progress,
     chunk_paths,
     chunk_names,
+    chunk_info,
     MoreArgs = list(
       p = p,
       x = x,
-      chunk_positions = chunk_positions,
       metadata = metadata
     ),
     future.globals = FALSE
@@ -413,16 +418,21 @@ write_zarr_array <- function(
   return(invisible(all(res)))
 }
 
-# Avoid capturing update_zarr_array()'s local environment in every future.
-.write_chunk_with_progress <- function(chunk_path, chunk_name, p, ...) {
+# Keep this helper at package scope to avoid serializing the calling environment.
+.write_chunk_with_progress <- function(
+  chunk_path,
+  chunk_name,
+  chunk_info,
+  p,
+  ...
+) {
   p(sprintf("Writing chunk %s", chunk_name))
-  .write_chunk(chunk_path = chunk_path, chunk_name = chunk_name, ...)
+  .write_chunk(chunk_path = chunk_path, chunk_info = chunk_info, ...)
 }
 
-.write_chunk <- function(chunk_path, chunk_name, x, chunk_positions, metadata) {
+.write_chunk <- function(chunk_path, chunk_info, x, metadata) {
   chunk_dim <- unlist(metadata$chunk_grid$configuration$chunk_shape)
 
-  chunk_info <- chunk_positions[[chunk_name]]
   idx_in_array <- chunk_info$positions
   idx_in_chunk <- chunk_info$index_in_chunk
   full_chunk <- chunk_info$full_chunk
