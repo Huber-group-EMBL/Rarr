@@ -389,11 +389,7 @@ write_zarr_array <- function(
   ## precompute, for each chunk, the positions in `index` that belong to it
   chunk_positions <- .chunk_positions_by_chunk(index, metadata, chunk_dim)
   chunk_names <- names(chunk_positions)
-  chunk_info <- unname(mget(
-    chunk_names,
-    envir = chunk_positions,
-    inherits = FALSE
-  ))
+  chunk_info <- chunk_positions[chunk_names]
   chunk_paths <- paste0(path, chunk_names)
 
   p <- .setup_progressor(steps = length(chunk_names))
