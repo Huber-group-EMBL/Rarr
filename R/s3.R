@@ -38,7 +38,10 @@ parse_s3_path <- function(path) {
       replacement = "\\1",
       ignore.case = TRUE
     )
-    object <- sub("^/?(.*)", "\\1", tmp$path)
+    if (startsWith(tmp$path, "/")) {
+      tmp$path <- substring(tmp$path, 2L)
+    }
+    object <- tmp$path
     region <- sub(
       x = tmp$host,
       pattern = "^.*\\.s3\\.([a-z0-9-]*)\\.amazonaws\\.com$",
