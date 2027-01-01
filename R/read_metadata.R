@@ -440,10 +440,11 @@ zarr_overview <- function(
       is.character(fill_value) &&
       startsWith(fill_value, "0x")
   ) {
-    hex_clean <- sub("^0x", "", fill_value)
+    hex_clean <- substring(fill_value, 3L)
+    byte_starts <- (seq_len(nchar(hex_clean) %/% 2L) - 1L) * 2L + 1L
     byte_pairs <- paste0(
       "0x",
-      regmatches(hex_clean, gregexpr(".{2}", hex_clean))[[1L]]
+      substring(hex_clean, byte_starts, byte_starts + 1L)
     )
     # Swap endianness
     endian <- switch(
